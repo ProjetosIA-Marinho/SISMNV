@@ -6,7 +6,9 @@ const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://ueywhesxjcvjzfnjj
 const SUPABASE_ANON_KEY =
   process.env.VITE_SUPABASE_ANON_KEY ||
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVleXdoZXN4amN2anpmbmpqZ3dmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NTQyMTAsImV4cCI6MjExMTUzMDIxMH0.a9f57LAMa7BMrpm662Mr2JEYjYwRLdE6PuUqbLgnhA0';
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const MODELS = [process.env.GEMINI_MODEL, 'gemini-3.8-flash', 'gemini-flash-latest'].filter(
+  (m, i, all): m is string => !!m && all.indexOf(m) === i
+);
 const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf'];
 const MAX_BASE64 = 4_000_000; // ~3 MB de arquivo
 
@@ -84,15 +86,25 @@ Categorias cadastradas:
 ${catList || '(nenhuma)'}`;
 
   try {
-    const gem = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ inlineData: { mimeType, data } }, { text: prompt }] }],
-        generationConfig: { temperature: 0.1, responseMimeType: 'application/json', responseSchema: RESPONSE_SCHEMA },
-      }),
+    const request = JSON.stringify({
+      contents: [{ role: 'user', parts: [{ inlineData: { mimeType, data } }, { text: prompt }] }],
+      generationConfig: { temperature: 0.1, responseMimeType: 'application/json', responseSchema: RESPONSE_SCHEMA },
     });
-    const json: any = await gem.json();
+    // Tenta os modelos em ordem: se o Google aposentar um, passa para o próximo
+    let gem!: Response;
+    let json: any;
+    for (const model of MODELS) {
+      gem = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: request,
+      });
+      json = await gem.json().catch(() => ({}));
+      const msg = String(json?.error?.message || '');
+      const retired = gem.status === 404 || /no longer available|not found|not supported/i.test(msg);
+      if (gem.ok || !retired) break;
+      console.warn('Gemini model unavailable, trying next:', model, msg);
+    }
     if (!gem.ok) {
       console.error('Gemini error', gem.status, json?.error?.message);
       return res.status(502).json({ error: `A IA não conseguiu ler o arquivo (${json?.error?.message || gem.status}).` });
