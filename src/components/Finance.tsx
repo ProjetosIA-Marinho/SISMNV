@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { scanReceipt, fileToReceiptDataUrl, type ReceiptScanResult } from '../lib/receiptScan';
 import { 
   ArrowUpRight, 
   ArrowDownRight,
@@ -49,6 +50,7 @@ import {
   CheckCircle2,
   Image as ImageIcon,
   Sparkles,
+  ScanLine,
   Wifi,
   SlidersHorizontal,
   Lock,
@@ -1170,6 +1172,100 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
       stopCamera();
     }
   }, [showTxModal]);
+
+  // --- LEITURA DE COMPROVANTE POR IA ---
+  const [scanStatus, setScanStatus] = useState<'idle' | 'scanning' | 'done' | 'error'>('idle');
+  const [scanError, setScanError] = useState<string | null>(null);
+  const [scanResult, setScanResult] = useState<ReceiptScanResult | null>(null);
+  const scanFileInputRef = React.useRef<HTMLInputElement | null>(null);
+  const scanCameraInputRef = React.useRef<HTMLInputElement | null>(null);
+  const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+  const applyScanResult = (r: ReceiptScanResult) => {
+    const tipo = r.tipo === 'entrada' ? 'entrada' : 'saida';
+    const isDate = (d?: string) => !!d && /^\d{4}-\d{2}-\d{2}$/.test(d);
+    setTxType(tipo);
+    if (r.descricao) setTxDescription(r.descricao);
+    if (typeof r.valor === 'number' && r.valor > 0) setTxValue(r.valor.toFixed(2));
+    if (isDate(r.data)) setTxDataLancamento(r.data);
+    if (tipo === 'entrada') {
+      setTxRecebido('sim');
+      if (isDate(r.data)) setTxDataRecebido(r.data);
+      if (r.favorecido) setTxRecebidoDe(r.favorecido);
+    } else {
+      setTxPago('sim');
+      if (isDate(r.vencimento)) setTxDataVencimento(r.vencimento!);
+      else if (isDate(r.data)) setTxDataVencimento(r.data);
+      if (r.favorecido) setTxVaiPagarQuem(r.favorecido);
+    }
+    if (r.formaPagamento) setTxFormaPagamento(r.formaPagamento);
+    const cat = r.categoriaId ? categories.find(c => c.id === r.categoriaId && (c.type === tipo || c.type === 'ambas')) : undefined;
+    if (cat) {
+      setTxCategoryId(cat.id);
+      setTxSubcategory(r.subcategoria && cat.subcategories?.includes(r.subcategoria) ? r.subcategoria : '');
+    } else {
+      setTxCategoryId('');
+      setTxSubcategory('');
+    }
+    // favorecido já cadastrado: usa a conta padrão dele
+    const fav = (r.favorecido || '').trim().toLowerCase();
+    const ent = fav ? financialEntities.find(e => e.name.trim().toLowerCase() === fav) : undefined;
+    if (ent?.defaultAccountId) setTxAccountId(ent.defaultAccountId);
+    const obs = [r.observacao, r.documento ? `CPF/CNPJ: ${r.documento}` : ''].filter(Boolean).join(' • ');
+    if (obs) setTxObservation(obs);
+  };
+
+  const runReceiptScan = async (dataUrl: string) => {
+    setScanStatus('scanning');
+    setScanError(null);
+    setScanResult(null);
+    if (dataUrl.startsWith('data:image/')) setTxReceiptImage(dataUrl);
+    try {
+      const result = await scanReceipt(dataUrl, categories, txType);
+      if (!result.legivel) {
+        setScanStatus('error');
+        setScanError('Não consegui ler um comprovante nesta imagem. Tente uma foto mais nítida, de frente e com boa luz.');
+        return;
+      }
+      applyScanResult(result);
+      setScanResult(result);
+      setScanStatus('done');
+    } catch (err: any) {
+      setScanStatus('error');
+      setScanError(err?.message || 'Falha ao ler o comprovante.');
+    }
+  };
+
+  const handleScanFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
+      setScanStatus('error');
+      setScanError('Escolha uma foto (JPG, PNG) ou um PDF do comprovante.');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024 || (file.type === 'application/pdf' && file.size > 3 * 1024 * 1024)) {
+      setScanStatus('error');
+      setScanError('Arquivo muito grande. Use uma imagem de até 10 MB ou PDF de até 3 MB.');
+      return;
+    }
+    try {
+      runReceiptScan(await fileToReceiptDataUrl(file));
+    } catch (err: any) {
+      setScanStatus('error');
+      setScanError(err?.message || 'Não foi possível abrir o arquivo.');
+    }
+  };
+
+  // Atalho da tela principal: abre o formulário e já pede o comprovante
+  const openScanLaunch = () => {
+    resetTxForm();
+    setTxType('saida');
+    setEditingTx(null);
+    setShowTxModal(true);
+    scanFileInputRef.current?.click();
+  };
   
   const [closeOnSave, setCloseOnSave] = useState(true);
   const [showInlineCategory, setShowInlineCategory] = useState(false);
@@ -1771,6 +1867,9 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
     setTxVaiPagarQuem('');
     setTxDataVencimento(new Date().toISOString().split('T')[0]);
     setTxReceiptImage(null);
+    setScanStatus('idle');
+    setScanError(null);
+    setScanResult(null);
     setShowInlineCategory(false);
     setInlineCategoryName('');
     setInlineCategorySubcategories('');
@@ -5035,6 +5134,16 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                       >
                         <Plus size={14} />
                         <span>Lançar</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={openScanLaunch}
+                        className="bg-purple-950/70 hover:bg-purple-950 text-white px-4 sm:px-5 py-2.5 rounded-full font-extrabold text-xs flex items-center gap-1.5 cursor-pointer shadow-lg border border-white/20 active:scale-95 transition-all"
+                        title="Lançar a partir de foto ou PDF do comprovante"
+                      >
+                        <ScanLine size={14} />
+                        <span>Comprovante</span>
                       </button>
 
                       <button
@@ -12003,6 +12112,10 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
 
       </div>
 
+      {/* Entradas de arquivo da leitura de comprovante (fora do modal, para o atalho funcionar) */}
+      <input ref={scanFileInputRef} type="file" accept="image/*,application/pdf" onChange={handleScanFile} className="hidden" />
+      <input ref={scanCameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleScanFile} className="hidden" />
+
       {/* --- FINANCIAL MODALS --- */}
       <AnimatePresence>
         
@@ -12058,6 +12171,88 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                     Despesa (-)
                   </button>
                 </div>
+
+                {/* LEITURA DE COMPROVANTE POR IA */}
+                {!editingTx && (
+                  <div className={`rounded-2xl border p-3 sm:p-4 space-y-3 ${
+                    isHighContrast ? 'bg-indigo-50/70 border-indigo-200' : 'bg-indigo-500/5 border-indigo-500/25'
+                  }`}>
+                    {scanStatus !== 'scanning' && (
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex items-start gap-2.5">
+                          <div className="p-2 rounded-xl bg-indigo-600/15 text-indigo-400 shrink-0">
+                            <ScanLine size={16} />
+                          </div>
+                          <div>
+                            <p className={`text-xs font-bold ${isHighContrast ? 'text-zinc-900' : 'text-zinc-100'}`}>
+                              {scanStatus === 'done' ? 'Ler outro comprovante' : 'Preencher a partir do comprovante'}
+                            </p>
+                            <p className="text-[10px] text-zinc-500">Foto ou PDF de recibo, nota, Pix ou boleto. A IA preenche e você confere antes de salvar.</p>
+                          </div>
+                        </div>
+                        <div className="flex gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => scanCameraInputRef.current?.click()}
+                            className="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-all"
+                          >
+                            <Camera size={13} /> Tirar foto
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => scanFileInputRef.current?.click()}
+                            className={`flex-1 sm:flex-none px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-all ${
+                              isHighContrast ? 'bg-white border-zinc-300 text-zinc-800 hover:bg-zinc-100' : 'bg-zinc-950 border-zinc-800 text-zinc-300 hover:bg-zinc-900'
+                            }`}
+                          >
+                            <Upload size={13} /> Arquivo
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {scanStatus === 'scanning' && (
+                      <div className="flex items-center gap-3 py-1">
+                        <Loader2 size={18} className="animate-spin text-indigo-400 shrink-0" />
+                        <div>
+                          <p className={`text-xs font-bold ${isHighContrast ? 'text-zinc-900' : 'text-zinc-100'}`}>Lendo o comprovante...</p>
+                          <p className="text-[10px] text-zinc-500">Isso leva alguns segundos.</p>
+                        </div>
+                      </div>
+                    )}
+
+                    {scanStatus === 'error' && scanError && (
+                      <div className="text-[11px] font-medium text-red-400 bg-red-500/10 border border-red-500/30 px-3 py-2 rounded-xl flex items-start gap-2">
+                        <AlertCircle size={13} className="shrink-0 mt-0.5" />
+                        <span>{scanError}</span>
+                      </div>
+                    )}
+
+                    {scanStatus === 'done' && scanResult && (
+                      <div className="text-[11px] bg-amber-500/10 border border-amber-500/30 px-3 py-2.5 rounded-xl space-y-1.5">
+                        <p className="font-bold text-amber-500 flex items-center gap-1.5">
+                          <Sparkles size={13} /> Campos preenchidos pela IA. Confira tudo antes de salvar.
+                        </p>
+                        <div className={`flex flex-wrap gap-x-4 gap-y-1 ${isHighContrast ? 'text-zinc-700' : 'text-zinc-300'}`}>
+                          <span><b>{scanResult.tipo === 'entrada' ? 'Receita' : 'Despesa'}</b></span>
+                          {scanResult.valor > 0 && <span>Valor: <b>{brl(scanResult.valor)}</b></span>}
+                          {scanResult.data && <span>Data: <b>{scanResult.data.split('-').reverse().join('/')}</b></span>}
+                          {scanResult.favorecido && <span>{scanResult.tipo === 'entrada' ? 'De' : 'Para'}: <b>{scanResult.favorecido}</b></span>}
+                        </div>
+                        {(!txCategoryId || !txAccountId) && (
+                          <p className="text-amber-500/90">
+                            Falta escolher: {[!txCategoryId && 'categoria', !txAccountId && 'conta'].filter(Boolean).join(' e ')}.
+                          </p>
+                        )}
+                        {scanResult.avisos && scanResult.avisos.length > 0 && (
+                          <ul className="list-disc pl-4 text-zinc-500">
+                            {scanResult.avisos.map((a, i) => <li key={i}>{a}</li>)}
+                          </ul>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
                   {/* Left Column: Core fields & status */}
@@ -12911,6 +13106,15 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                                 <Check size={11} /> Recibo Anexado
                               </span>
                               <p className="text-[9px] text-zinc-500">Clique na miniatura para ampliar</p>
+                              {scanStatus !== 'done' && scanStatus !== 'scanning' && (
+                                <button
+                                  type="button"
+                                  onClick={() => runReceiptScan(txReceiptImage)}
+                                  className="mt-1 text-[10px] font-bold text-indigo-400 hover:text-indigo-300 flex items-center gap-1 cursor-pointer"
+                                >
+                                  <ScanLine size={11} /> Preencher campos com IA
+                                </button>
+                              )}
                             </div>
                           </div>
                           
