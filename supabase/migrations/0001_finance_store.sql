@@ -62,5 +62,12 @@ create trigger finance_store_touch
   before insert or update on public.finance_store
   for each row execute function public.finance_store_touch();
 
--- 3) Atualização em tempo real entre aparelhos
+-- 3) Acesso pela API: só usuários logados (as regras acima filtram quem é membro).
+--    Necessário porque o projeto foi criado sem "Grant API access to new tables automatically".
+revoke all on public.sismnv_members, public.finance_store from anon;
+grant usage on schema public to authenticated;
+grant select on public.sismnv_members to authenticated;
+grant select, insert, update on public.finance_store to authenticated;
+
+-- 4) Atualização em tempo real entre aparelhos
 alter publication supabase_realtime add table public.finance_store;
