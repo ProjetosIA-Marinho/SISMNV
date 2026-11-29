@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { Tab, AuthUser } from '../types';
 import { MNV_LOGO_BASE64 } from '../assets/logoMnvBase64';
+import { SISMNV_LOGO } from '../assets/sismnvLogo';
 
 interface SettingsProps {
   onResetData: () => void;
@@ -43,6 +44,11 @@ interface SettingsProps {
 
 // Built-in presets for quick preview and church / institutional branding
 const LOGO_PRESETS = [
+  {
+    id: 'preset-sismnv',
+    name: 'SISMNV (logo oficial do sistema)',
+    dataUri: SISMNV_LOGO
+  },
   {
     id: 'preset-mnv-official',
     name: 'MNV Oficial (Palavra, Amor e Louvor)',

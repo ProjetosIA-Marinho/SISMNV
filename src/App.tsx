@@ -31,7 +31,7 @@ import { supabase } from './lib/supabase';
 import { buildAuthUser } from './lib/auth';
 
 import { Document, Member, Activity, Tab, Template, CalendarEvent, AuthUser } from './types';
-import { MNV_LOGO_BASE64 } from './assets/logoMnvBase64';
+import { SISMNV_LOGO } from './assets/sismnvLogo';
 import { 
   INITIAL_DOCUMENTS, 
   INITIAL_MEMBERS, 
@@ -102,7 +102,7 @@ export default function App() {
 
   // System branding logo (persisted in localStorage)
   const [systemLogo, setSystemLogo] = useState<string | null>(() => {
-    return localStorage.getItem('sismnv_system_logo') || MNV_LOGO_BASE64;
+    return localStorage.getItem('sismnv_system_logo') || SISMNV_LOGO;
   });
 
   // User Authentication state - uses sessionStorage so closing the tab/browser requires re-login

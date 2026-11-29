@@ -2,8 +2,9 @@
 // - Páginas (navegação): rede primeiro, cai para o index.html em cache quando offline.
 // - Arquivos estáticos do próprio site (/assets, /icons, logo): cache primeiro.
 // - Nada de outros domínios (Supabase, Google, Gemini) passa pelo cache.
-const CACHE = 'sismnv-v1';
-const PRECACHE = ['/', '/index.html', '/manifest.webmanifest', '/logo-mnv.png', '/icons/icon-192.png'];
+// Troque a versão sempre que ícones/logos mudarem, para os aparelhos baixarem os novos
+const CACHE = 'sismnv-v2';
+const PRECACHE = ['/', '/index.html', '/manifest.webmanifest', '/brand/sismnv-mark.svg', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -36,7 +37,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  const isStatic = url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/') || url.pathname === '/logo-mnv.png';
+  const isStatic = url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/') || url.pathname.startsWith('/brand/');
   if (!isStatic) return;
 
   event.respondWith(
