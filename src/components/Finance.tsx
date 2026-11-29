@@ -7368,7 +7368,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
             </div>
 
             {/* Toolbar section */}
-            <div className={`p-4 border-b flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 ${
+            <div className={`p-4 border-b flex flex-col xl:flex-row justify-between items-start xl:items-center gap-3 ${
               isHighContrast ? 'bg-zinc-50 border-zinc-200' : 'bg-zinc-950 border-zinc-900'
             }`}>
               <div className="flex flex-wrap items-center gap-1.5 flex-1 w-full sm:w-auto">
@@ -7433,7 +7433,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
               </div>
 
               {/* Action buttons inside transaction tab */}
-              <div className="flex flex-wrap sm:flex-nowrap gap-2 w-full sm:w-auto items-center">
+              <div className="flex flex-wrap gap-2 w-full xl:w-auto items-center xl:justify-end">
                 {/* Botão de Exportar Arquivo (PDF ou Excel) */}
                 <div className="relative flex-1 sm:flex-initial">
                   <button
@@ -11942,11 +11942,11 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
         
         {/* Modal: New Transaction (Entry or Expense) */}
         {showTxModal && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 z-50"
+            className="fixed inset-0 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 z-50 overflow-y-auto"
             onClick={() => setShowTxModal(false)}
           >
             <motion.div 
@@ -11954,7 +11954,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
               animate={{ scale: 1 }}
               exit={{ scale: 0.95 }}
               onClick={(e) => e.stopPropagation()}
-              className={`border rounded-2xl max-w-3xl md:max-w-4xl w-full overflow-hidden shadow-2xl text-left ${
+              className={`border rounded-2xl max-w-3xl md:max-w-4xl w-full my-auto overflow-hidden shadow-2xl text-left ${
                 isHighContrast ? 'bg-white border-zinc-200' : 'bg-zinc-900 border-zinc-800'
               }`}
             >
@@ -11970,7 +11970,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                 </button>
               </div>
 
-              <form onSubmit={handleAddTransaction} className="p-6 space-y-4 max-h-[90vh] md:max-h-[85vh] overflow-y-auto scrollbar-thin">
+              <form onSubmit={handleAddTransaction} className="p-4 sm:p-6 space-y-4 max-h-[calc(100dvh-6rem)] overflow-y-auto scrollbar-thin">
                 {/* Flow indicator switch */}
                 <div className="grid grid-cols-2 gap-2 p-1 bg-zinc-100 dark:bg-zinc-950 rounded-xl">
                   <button
