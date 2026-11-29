@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { fetchMyProfile } from '../lib/profile';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Settings as SettingsIcon, 
@@ -232,6 +233,16 @@ export default function Settings({
 
   // Profile Avatar Handlers
   // Salva a foto (no aparelho e no servidor) e só mostra sucesso se o servidor aceitou
+  const [avatarServerStatus, setAvatarServerStatus] = useState<'checking' | 'saved' | 'local' | 'unknown'>('checking');
+  const checkAvatarOnServer = async () => {
+    if (!currentUser?.id) { setAvatarServerStatus('unknown'); return; }
+    setAvatarServerStatus('checking');
+    const profile = await fetchMyProfile(currentUser.id);
+    if (profile === undefined) setAvatarServerStatus('unknown');
+    else setAvatarServerStatus(profile?.avatar ? 'saved' : 'local');
+  };
+  useEffect(() => { checkAvatarOnServer(); }, [currentUser?.id]);
+
   const saveAvatar = async (avatar: string, successMessage: string) => {
     if (!onUpdateUserProfile) return;
     const error = await onUpdateUserProfile({ avatar });
@@ -240,6 +251,7 @@ export default function Settings({
     } else {
       showNotification('success', successMessage);
     }
+    checkAvatarOnServer();
   };
 
   const handleAvatarFileUpload = (file: File) => {
@@ -647,9 +659,36 @@ export default function Settings({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-zinc-500">
-            <Sparkles size={14} className="text-indigo-400" />
-            <span>Foto atualizada em toda a plataforma</span>
+          <div className="flex flex-wrap items-center justify-end gap-2 text-xs">
+            {avatarServerStatus === 'checking' && (
+              <span className="text-zinc-500">Verificando foto no servidor...</span>
+            )}
+            {avatarServerStatus === 'saved' && (
+              <span className="flex items-center gap-1.5 text-emerald-500">
+                <CheckCircle2 size={14} /> Foto salva no servidor (aparece em todos os aparelhos)
+              </span>
+            )}
+            {avatarServerStatus === 'unknown' && (
+              <span className="flex items-center gap-1.5 text-zinc-500">
+                <AlertCircle size={14} /> Não foi possível verificar o servidor
+              </span>
+            )}
+            {avatarServerStatus === 'local' && (
+              <>
+                <span className="flex items-center gap-1.5 text-amber-500">
+                  <AlertCircle size={14} /> Foto só neste aparelho
+                </span>
+                {currentUser?.avatar && (
+                  <button
+                    type="button"
+                    onClick={() => saveAvatar(currentUser.avatar, 'Foto enviada ao servidor! Ela vai aparecer em todos os aparelhos.')}
+                    className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold cursor-pointer"
+                  >
+                    Enviar ao servidor
+                  </button>
+                )}
+              </>
+            )}
           </div>
         </div>
 

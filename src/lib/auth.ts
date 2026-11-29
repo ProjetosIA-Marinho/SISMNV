@@ -1,7 +1,7 @@
 import type { User } from '@supabase/supabase-js';
 import type { AuthUser } from '../types';
 
-const DEFAULT_AVATAR =
+export const DEFAULT_AVATAR =
   'https://lh3.googleusercontent.com/aida-public/AB6AXuCxBAshwmUynhjtsH0L8ebm92U3El4HH-3A00rJylXxlQuL0uGPeeWORWgxNzOAEmJE6MK7GyaSybaqE_II6ITA0atSLAEh_KMtsCC5T5hdyGh0vw5CFdb_FGN29Jt0jAwgQBIaQpfNxRWjzykYlLb2bwOvPGreTFjPKxRNYeOe7MA2-tr89WCtq2cDJKCA1JOb4DWq1kNvNqFOH3ORegq2nL8-ibRGtWHDBDZNjmnYSfpDfalXirFvog';
 
 // Nome, cargo e nível de acesso vêm do "user_metadata" do usuário no Supabase

@@ -49,12 +49,17 @@ export async function shrinkAvatar(src: string): Promise<string> {
   return canvas.toDataURL('image/jpeg', 0.85);
 }
 
+// null = ainda não tem perfil no servidor; undefined = não deu para consultar
 export async function fetchMyProfile(userId: string) {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('profiles')
     .select('name, avatar')
     .eq('user_id', userId)
     .maybeSingle();
+  if (error) {
+    console.error('Falha ao ler perfil no servidor:', error.message);
+    return undefined;
+  }
   return data as { name: string | null; avatar: string | null } | null;
 }
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Sparkles, 
@@ -28,7 +28,7 @@ import Settings from './components/Settings';
 import Finance from './components/Finance';
 import Login from './components/Login';
 import { supabase } from './lib/supabase';
-import { buildAuthUser } from './lib/auth';
+import { buildAuthUser, DEFAULT_AVATAR } from './lib/auth';
 import { fetchMyProfile, saveMyProfile, setCachedAvatar } from './lib/profile';
 
 import { Document, Member, Activity, Tab, Template, CalendarEvent, AuthUser } from './types';
@@ -116,9 +116,20 @@ export default function App() {
     }
   });
 
+  const currentUserRef = useRef(currentUser);
+  useEffect(() => { currentUserRef.current = currentUser; }, [currentUser]);
+
   // Busca nome e foto do perfil salvo no servidor (vale para qualquer aparelho)
   const loadServerProfile = async (userId: string) => {
     const profile = await fetchMyProfile(userId);
+    if (profile === undefined) return;
+    // Foto escolhida antes de existir o perfil no servidor: fica só no aparelho. Envia agora.
+    const local = currentUserRef.current;
+    if (!profile?.avatar && local && local.id === userId && local.avatar && local.avatar !== DEFAULT_AVATAR) {
+      const { avatar, error } = await saveMyProfile(userId, { avatar: local.avatar });
+      if (!error && avatar) setCachedAvatar(local.email, avatar);
+      return;
+    }
     if (!profile) return;
     setCurrentUser(prev => {
       if (!prev || prev.id !== userId) return prev;
