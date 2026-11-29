@@ -1,6 +1,15 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://obworbfbkhazewtmlbkn.supabase.co';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9id29yYmZia2hhemV3dG1sYmtuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA4MTM4NjcsImV4cCI6MjEwNjM4OTg2N30.4DwvF2UdR7OH0DiOpn8cnQJ8v5Ie8giHRBgMzUNZ9Kk';
+// Configure na Vercel (Settings → Environment Variables) e no arquivo .env.local:
+//   VITE_SUPABASE_URL=https://<projeto>.supabase.co
+//   VITE_SUPABASE_ANON_KEY=<chave anon/publishable>
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+
+export const supabase = createClient(
+  supabaseUrl || 'https://not-configured.supabase.co',
+  supabaseAnonKey || 'not-configured',
+  { auth: { persistSession: true, autoRefreshToken: true } }
+);

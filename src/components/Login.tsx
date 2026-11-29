@@ -19,6 +19,8 @@ import {
   FileCheck2
 } from 'lucide-react';
 import { AuthUser } from '../types';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { buildAuthUser } from '../lib/auth';
 
 interface LoginProps {
   onLogin: (user: AuthUser) => void;
@@ -72,7 +74,7 @@ export default function Login({
   const [email, setEmail] = useState(() => {
     return localStorage.getItem('sismnv_remembered_email') || 'projetosia.marinho@gmail.com';
   });
-  const [password, setPassword] = useState('admin123');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(() => {
     return localStorage.getItem('sismnv_remembered_email') !== null ? true : true;
@@ -86,7 +88,7 @@ export default function Login({
   const [forgotSubmitted, setForgotSubmitted] = useState(false);
   const [forgotLoading, setForgotLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -101,59 +103,46 @@ export default function Login({
       return;
     }
 
-    if (password.length < 4) {
-      setError('A senha deve conter no mínimo 4 caracteres.');
+    if (!isSupabaseConfigured) {
+      setError('Servidor não configurado. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY.');
       return;
     }
 
     setIsLoading(true);
+    const { data, error: authError } = await supabase.auth.signInWithPassword({
+      email: trimmedEmail,
+      password,
+    });
+    setIsLoading(false);
 
-    // Simulate authenticating against credentials
-    setTimeout(() => {
-      setIsLoading(false);
-      
-      // Match predefined demo profile or create personalized session
-      const matchedProfile = DEMO_PROFILES.find(
-        p => p.email.toLowerCase() === trimmedEmail.toLowerCase()
+    if (authError || !data.user) {
+      setError(
+        authError?.message === 'Invalid login credentials'
+          ? 'E-mail ou senha incorretos.'
+          : `Não foi possível entrar: ${authError?.message || 'erro desconhecido'}`
       );
+      return;
+    }
 
-      const authenticatedUser: AuthUser = matchedProfile ? {
-        id: matchedProfile.email,
-        name: matchedProfile.name,
-        email: matchedProfile.email,
-        role: matchedProfile.role,
-        accessLevel: matchedProfile.accessLevel,
-        avatar: matchedProfile.avatar,
-        rememberMe
-      } : {
-        id: `user-${Date.now()}`,
-        name: trimmedEmail.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
-        email: trimmedEmail,
-        role: 'Administrador do Sistema',
-        accessLevel: 'Admin',
-        avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCxBAshwmUynhjtsH0L8ebm92U3El4HH-3A00rJylXxlQuL0uGPeeWORWgxNzOAEmJE6MK7GyaSybaqE_II6ITA0atSLAEh_KMtsCC5T5hdyGh0vw5CFdb_FGN29Jt0jAwgQBIaQpfNxRWjzykYlLb2bwOvPGreTFjPKxRNYeOe7MA2-tr89WCtq2cDJKCA1JOb4DWq1kNvNqFOH3ORegq2nL8-ibRGtWHDBDZNjmnYSfpDfalXirFvog',
-        rememberMe
-      };
-
-      onLogin(authenticatedUser);
-    }, 600);
+    onLogin({ ...buildAuthUser(data.user), rememberMe });
   };
 
   const handleSelectProfile = (profile: DemoProfile) => {
     setEmail(profile.email);
-    setPassword('admin123');
+    setPassword('');
     setError(null);
   };
 
-  const handleForgotSubmit = (e: React.FormEvent) => {
+  const handleForgotSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!forgotEmail.trim()) return;
-    
+
     setForgotLoading(true);
-    setTimeout(() => {
-      setForgotLoading(false);
-      setForgotSubmitted(true);
-    }, 800);
+    await supabase.auth.resetPasswordForEmail(forgotEmail.trim(), {
+      redirectTo: window.location.origin,
+    });
+    setForgotLoading(false);
+    setForgotSubmitted(true);
   };
 
   return (

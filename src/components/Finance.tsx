@@ -79,6 +79,7 @@ import * as XLSX from 'xlsx';
 import type { BankAccount, BankAccountType, TransactionCategory, Transaction, Transfer, FixedAsset, CreditCard, FinancialEntity } from '../types';
 import { MNV_LOGO_BASE64 } from '../assets/logoMnvBase64';
 import { BulkImportModal } from './BulkImportModal';
+import { useFinanceCloudSync } from '../lib/financeSync';
 import { BulkCategoryImportModal } from './BulkCategoryImportModal';
 import { BulkTransferImportModal } from './BulkTransferImportModal';
 
@@ -837,6 +838,18 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
   useEffect(() => { localStorage.setItem('admmnv_finance_transactions', JSON.stringify(transactions)); }, [transactions]);
   useEffect(() => { localStorage.setItem('admmnv_finance_transfers', JSON.stringify(transfers)); }, [transfers]);
   useEffect(() => { localStorage.setItem('admmnv_finance_fixed_assets', JSON.stringify(fixedAssets)); }, [fixedAssets]);
+
+  // --- SUPABASE SYNC (dados compartilhados entre todos os aparelhos) ---
+  const cloudSync = useFinanceCloudSync([
+    { key: 'accounts', value: accounts, set: setAccounts },
+    { key: 'credit_cards', value: creditCards, set: setCreditCards },
+    { key: 'entities', value: financialEntities, set: setFinancialEntities },
+    { key: 'categories', value: categories, set: setCategories },
+    { key: 'transactions', value: transactions, set: setTransactions },
+    { key: 'transfers', value: transfers, set: setTransfers },
+    { key: 'fixed_assets', value: fixedAssets, set: setFixedAssets },
+  ]);
+  const [confirmUpload, setConfirmUpload] = useState(false);
 
   // --- DYNAMIC BALANCE RECALCULATION ---
   useEffect(() => {
@@ -4618,7 +4631,60 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
 
   return (
     <div className="space-y-6 font-sans">
-      
+
+      {/* STATUS DA SINCRONIZAÇÃO COM O SERVIDOR */}
+      {cloudSync.status === 'empty' && (
+        <div className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center gap-3 ${
+          isHighContrast ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-amber-500/10 border-amber-500/30 text-amber-200'
+        }`}>
+          <div className="flex-1 text-xs leading-relaxed">
+            <p className="font-bold text-sm">O servidor ainda não tem dados do Financeiro.</p>
+            <p>Faça isto <b>apenas no aparelho que tem os dados corretos</b> (normalmente o computador). Os outros aparelhos vão receber esses dados automaticamente.</p>
+          </div>
+          {confirmUpload ? (
+            <div className="flex gap-2 shrink-0">
+              <button type="button" onClick={() => setConfirmUpload(false)} className="px-3 py-2 rounded-lg text-xs font-bold border border-current/30 cursor-pointer">Cancelar</button>
+              <button type="button" onClick={() => { setConfirmUpload(false); cloudSync.uploadLocal(); }} className="px-3 py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-black cursor-pointer">
+                Confirmar: {accounts.length} contas, {transactions.length} lançamentos
+              </button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setConfirmUpload(true)} className="shrink-0 flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-black cursor-pointer">
+              <Upload size={14} /> Enviar dados deste aparelho
+            </button>
+          )}
+        </div>
+      )}
+      {cloudSync.status === 'error' && (
+        <div className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center gap-3 ${
+          isHighContrast ? 'bg-red-50 border-red-300 text-red-900' : 'bg-red-500/10 border-red-500/30 text-red-200'
+        }`}>
+          <div className="flex-1 text-xs">
+            <p className="font-bold text-sm">Sem conexão com o servidor — as mudanças estão salvas só neste aparelho.</p>
+            {cloudSync.lastError && <p className="opacity-80 font-mono text-[10px] mt-1">{cloudSync.lastError}</p>}
+          </div>
+          <button type="button" onClick={() => cloudSync.retry()} className="shrink-0 flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-500 text-white cursor-pointer">
+            <RefreshCw size={14} /> Tentar novamente
+          </button>
+        </div>
+      )}
+      {cloudSync.status === 'disabled' && (
+        <div className="p-3 rounded-2xl border text-xs bg-zinc-500/10 border-zinc-500/30 text-zinc-400">
+          Servidor não configurado: os dados do Financeiro ficam só neste aparelho.
+        </div>
+      )}
+      {(cloudSync.status === 'loading' || cloudSync.status === 'synced' || cloudSync.status === 'saving') && (
+        <div className="flex justify-end -mb-4">
+          <span className={`text-[10px] font-semibold flex items-center gap-1.5 ${
+            cloudSync.status === 'synced' ? 'text-emerald-500' : 'text-zinc-500'
+          }`}>
+            {cloudSync.status === 'synced'
+              ? <><CheckCircle2 size={12} /> Sincronizado com o servidor</>
+              : <><RefreshCw size={12} className="animate-spin" /> {cloudSync.status === 'loading' ? 'Carregando do servidor...' : 'Salvando...'}</>}
+          </span>
+        </div>
+      )}
+
       {/* HEADER SECTION */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
