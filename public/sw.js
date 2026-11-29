@@ -3,8 +3,8 @@
 // - Arquivos estáticos do próprio site (/assets, /icons, logo): cache primeiro.
 // - Nada de outros domínios (Supabase, Google, Gemini) passa pelo cache.
 // Troque a versão sempre que ícones/logos mudarem, para os aparelhos baixarem os novos
-const CACHE = 'sismnv-v2';
-const PRECACHE = ['/', '/index.html', '/manifest.webmanifest', '/brand/sismnv-mark.svg', '/icons/icon-192.png'];
+const CACHE = 'sismnv-v3';
+const PRECACHE = ['/', '/index.html', '/manifest.webmanifest', '/brand/sismnv-mark.svg', '/icons/icon-192-v2.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
