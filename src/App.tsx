@@ -511,8 +511,8 @@ export default function App() {
       />
 
       {/* Main viewport canvas with standardized top header */}
-      <div className={`flex-1 flex flex-col min-h-screen relative transition-all duration-300 ${
-        isSidebarOpen ? 'ml-[260px]' : 'ml-[72px]'
+      <div className={`flex-1 min-w-0 flex flex-col min-h-screen relative transition-all duration-300 ml-0 ${
+        isSidebarOpen ? 'md:ml-[260px]' : 'md:ml-[72px]'
       } ${
         isHighContrast ? 'bg-white' : 'bg-zinc-950'
       }`}>
@@ -533,7 +533,7 @@ export default function App() {
         />
 
         {/* Dynamic active tab viewport with padding spacing */}
-        <main className="p-8 flex-1 overflow-y-auto">
+        <main className="p-4 sm:p-6 md:p-8 flex-1 min-w-0 overflow-y-auto">
           {renderActiveTab()}
         </main>
       </div>

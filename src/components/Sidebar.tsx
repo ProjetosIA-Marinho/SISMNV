@@ -30,6 +30,7 @@ export default function Sidebar({
   setCurrentTab, 
   onNewDocument,
   isOpen,
+  onToggleSidebar,
   isHighContrast,
   systemLogo,
   currentUser,
@@ -45,6 +46,11 @@ export default function Sidebar({
   }, [systemLogo]);
 
   const isExpanded = isOpen || isHovered;
+
+  // No celular a barra lateral é uma gaveta: fecha sozinha depois de escolher uma opção
+  const closeOnMobile = () => {
+    if (isOpen && window.matchMedia('(max-width: 767px)').matches) onToggleSidebar();
+  };
 
   const documentationItems = [
     { id: 'overview' as Tab, label: 'Página Inicial', icon: LayoutDashboard, colorClass: 'text-zinc-400' },
@@ -67,7 +73,7 @@ export default function Sidebar({
     return (
       <button
         key={item.id}
-        onClick={() => setCurrentTab(item.id)}
+        onClick={() => { setCurrentTab(item.id); closeOnMobile(); }}
         title={item.label}
         className={`w-full flex items-center rounded-xl transition-all cursor-pointer text-left ${
           isExpanded ? 'gap-3 px-4 py-3' : 'justify-center p-3'
@@ -94,10 +100,21 @@ export default function Sidebar({
   };
 
   return (
-    <aside 
-      onMouseEnter={() => setIsHovered(true)}
+    <>
+    {/* Fundo escuro atrás da gaveta no celular */}
+    {isOpen && (
+      <div
+        onClick={onToggleSidebar}
+        className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
+        aria-hidden="true"
+      />
+    )}
+    <aside
+      onMouseEnter={() => { if (window.matchMedia('(hover: hover)').matches) setIsHovered(true); }}
       onMouseLeave={() => setIsHovered(false)}
       className={`fixed left-0 top-0 bottom-0 flex flex-col pt-8 pb-4 z-50 transition-all duration-300 ease-in-out border-r overflow-x-hidden ${
+        isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+      } ${
         isHighContrast 
           ? 'bg-white border-zinc-200 shadow-zinc-200/50' 
           : 'bg-zinc-950 border-zinc-800/80 shadow-black/60'
@@ -173,7 +190,7 @@ export default function Sidebar({
       <div className={`px-3 pt-4 space-y-1.5 ${isExpanded ? '' : 'px-2'}`}>
         {/* New Document CTA Button */}
         <button
-          onClick={onNewDocument}
+          onClick={() => { onNewDocument(); closeOnMobile(); }}
           title="Novo Documento"
           className={`bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl flex items-center justify-center gap-2 font-semibold text-xs tracking-wide shadow-lg shadow-indigo-600/10 hover:shadow-indigo-500/20 active:scale-98 transition-all cursor-pointer mb-2 ${
             isExpanded ? 'w-full py-3 px-4' : 'w-11 h-11 mx-auto p-0'
@@ -197,5 +214,6 @@ export default function Sidebar({
         )}
       </div>
     </aside>
+    </>
   );
 }

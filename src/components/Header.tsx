@@ -56,6 +56,7 @@ export default function Header({
 }: HeaderProps) {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showMobileSearch, setShowMobileSearch] = useState(false);
 
   // Password Change Modal State
   const [showPasswordModal, setShowPasswordModal] = useState(false);
@@ -188,21 +189,21 @@ export default function Header({
   };
 
   return (
-    <header className={`flex justify-between items-center w-full px-8 h-20 sticky top-0 z-40 transition-colors duration-300 ${
+    <header className={`flex justify-between items-center w-full px-3 sm:px-6 md:px-8 h-16 md:h-20 gap-2 sticky top-0 z-40 transition-colors duration-300 ${
       isHighContrast ? 'bg-white' : 'bg-zinc-950'
     }`}>
       {/* Breadcrumbs Navigation */}
-      <div className="flex items-center gap-1 font-sans text-xs font-medium">
-        <button 
+      <div className="flex items-center gap-1 font-sans text-xs font-medium min-w-0">
+        <button
           onClick={onToggleSidebar}
-          className={`p-1.5 rounded-lg transition-all mr-1 flex items-center justify-center cursor-pointer ${
+          className={`p-2 md:p-1.5 rounded-lg transition-all mr-1 flex items-center justify-center cursor-pointer shrink-0 ${
             isHighContrast ? 'text-zinc-600 hover:text-indigo-600 hover:bg-zinc-100' : 'text-zinc-500 hover:text-indigo-400 hover:bg-zinc-900'
           }`}
           title="Alternar barra lateral"
         >
-          <Menu size={16} />
+          <Menu size={18} className="md:w-4 md:h-4" />
         </button>
-        <div className="flex items-center gap-1 text-[11px]">
+        <div className="flex items-center gap-1 text-[11px] min-w-0 truncate [&>span:not(:last-child)]:hidden sm:[&>span:not(:last-child)]:inline">
           {getBreadcrumbs()}
         </div>
       </div>
@@ -225,20 +226,50 @@ export default function Header({
         </div>
       </div>
 
+      {/* Busca no celular: ícone que abre uma barra logo abaixo do cabeçalho */}
+      {showMobileSearch && (
+        <div className={`md:hidden absolute top-full left-0 right-0 px-3 pb-3 ${isHighContrast ? 'bg-white' : 'bg-zinc-950'}`}>
+          <div className="relative">
+            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
+            <input
+              type="search"
+              autoFocus
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={getPlaceholderText()}
+              className={`w-full border focus:border-indigo-500/80 rounded-xl py-2.5 pl-10 pr-4 text-sm placeholder-zinc-500 outline-none ${
+                isHighContrast ? 'bg-zinc-50 border-zinc-200 text-zinc-950' : 'bg-zinc-900 border-zinc-800 text-zinc-200'
+              }`}
+            />
+          </div>
+        </div>
+      )}
+
       {/* Utility Actions & Profile */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-1 sm:gap-2 md:gap-4 shrink-0">
+        <button
+          onClick={() => setShowMobileSearch(!showMobileSearch)}
+          className={`md:hidden p-2 rounded-xl transition-all cursor-pointer ${
+            showMobileSearch ? 'text-indigo-400' : isHighContrast ? 'text-zinc-600' : 'text-zinc-400'
+          }`}
+          title="Procurar"
+        >
+          <Search size={18} />
+        </button>
+
         {/* Analyze AI Button */}
         <button
           onClick={onAnalyze}
           disabled={isAnalyzing}
-          className={`px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-1.5 tracking-wide active:scale-98 transition-all cursor-pointer ${
+          title="Analisar IA"
+          className={`p-2 sm:px-4 sm:py-2 text-xs font-semibold rounded-xl flex items-center gap-1.5 tracking-wide active:scale-98 transition-all cursor-pointer ${
             isAnalyzing 
               ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
               : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/10 hover:shadow-indigo-500/20'
           }`}
         >
           <Sparkles size={14} className={isAnalyzing ? "animate-pulse" : "animate-spin-slow"} />
-          {isAnalyzing ? 'Analisando...' : 'Analisar IA'}
+<span className="hidden sm:inline">{isAnalyzing ? 'Analisando...' : 'Analisar IA'}</span>
         </button>
 
         {/* Theme Toggle Button (Light/Dark Mode) */}
@@ -273,7 +304,7 @@ export default function Header({
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 10 }}
-                className={`absolute right-0 mt-2 w-80 rounded-2xl border p-4 shadow-2xl z-50 text-left ${
+                className={`fixed left-3 right-3 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80 rounded-2xl border p-4 shadow-2xl z-50 text-left ${
                   isHighContrast ? 'bg-white border-zinc-200 text-zinc-800' : 'bg-zinc-900 border-zinc-800 text-zinc-100'
                 }`}
               >
@@ -337,7 +368,7 @@ export default function Header({
           </button>
 
           {showProfileMenu && (
-            <div className={`absolute right-0 mt-2 w-60 border rounded-2xl shadow-2xl py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150 ${
+            <div className={`absolute right-0 mt-2 w-60 max-w-[calc(100vw-1.5rem)] border rounded-2xl shadow-2xl py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150 ${
               isHighContrast ? 'bg-white border-zinc-200' : 'bg-zinc-900 border-zinc-800'
             }`}>
               <div className={`px-4 py-2.5 border-b flex items-center gap-2.5 ${isHighContrast ? 'border-zinc-100' : 'border-zinc-800'}`}>
