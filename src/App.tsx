@@ -185,8 +185,9 @@ export default function App() {
     }
   };
 
-  const handleUpdateUserProfile = (updatedFields: Partial<AuthUser>) => {
-    if (!currentUser) return;
+  // Devolve a mensagem de erro do servidor (ou null se salvou)
+  const handleUpdateUserProfile = async (updatedFields: Partial<AuthUser>): Promise<string | null> => {
+    if (!currentUser) return 'Usuário não está logado.';
     const updated = { ...currentUser, ...updatedFields };
     setCurrentUser(updated);
     try {
@@ -202,13 +203,14 @@ export default function App() {
 
     // grava no servidor para a foto/nome aparecerem nos outros aparelhos e na tela de login
     if (updatedFields.avatar !== undefined || updatedFields.name !== undefined) {
-      saveMyProfile(currentUser.id, { avatar: updatedFields.avatar, name: updatedFields.name }).then(({ avatar }) => {
-        if (avatar) {
-          setCachedAvatar(updated.email, avatar);
-          setCurrentUser(prev => (prev ? { ...prev, avatar } : prev));
-        }
-      });
+      const { avatar, error } = await saveMyProfile(currentUser.id, { avatar: updatedFields.avatar, name: updatedFields.name });
+      if (error) return error.message;
+      if (avatar) {
+        setCachedAvatar(updated.email, avatar);
+        setCurrentUser(prev => (prev ? { ...prev, avatar } : prev));
+      }
     }
+    return null;
   };
 
   const handleUpdateSystemLogo = (logo: string | null) => {

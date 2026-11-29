@@ -39,7 +39,7 @@ interface SettingsProps {
   systemLogo?: string | null;
   onUpdateSystemLogo: (logo: string | null) => void;
   currentUser?: AuthUser | null;
-  onUpdateUserProfile?: (updatedUser: Partial<AuthUser>) => void;
+  onUpdateUserProfile?: (updatedUser: Partial<AuthUser>) => void | Promise<string | null>;
 }
 
 // Built-in presets for quick preview and church / institutional branding
@@ -231,6 +231,17 @@ export default function Settings({
   };
 
   // Profile Avatar Handlers
+  // Salva a foto (no aparelho e no servidor) e só mostra sucesso se o servidor aceitou
+  const saveAvatar = async (avatar: string, successMessage: string) => {
+    if (!onUpdateUserProfile) return;
+    const error = await onUpdateUserProfile({ avatar });
+    if (error) {
+      showNotification('error', `A foto não foi salva no servidor: ${error}`);
+    } else {
+      showNotification('success', successMessage);
+    }
+  };
+
   const handleAvatarFileUpload = (file: File) => {
     if (!file.type.startsWith('image/')) {
       showNotification('error', 'Por favor, selecione um arquivo de imagem válido (PNG, JPG, SVG, WebP).');
@@ -243,9 +254,8 @@ export default function Settings({
     const reader = new FileReader();
     reader.onload = (e) => {
       const result = e.target?.result as string;
-      if (result && onUpdateUserProfile) {
-        onUpdateUserProfile({ avatar: result });
-        showNotification('success', 'Foto de perfil atualizada com sucesso a partir da foto enviada!');
+      if (result) {
+        saveAvatar(result, 'Foto de perfil salva! Ela vai aparecer em todos os aparelhos.');
       }
     };
     reader.onerror = () => {
@@ -274,11 +284,8 @@ export default function Settings({
       showNotification('error', 'A URL deve começar com http://, https:// ou data:image/.');
       return;
     }
-    if (onUpdateUserProfile) {
-      onUpdateUserProfile({ avatar: trimmed });
-      setAvatarUrlInput('');
-      showNotification('success', 'Foto de perfil atualizada com sucesso via URL!');
-    }
+    setAvatarUrlInput('');
+    saveAvatar(trimmed, 'Foto de perfil salva a partir da URL!');
   };
 
   const handleRemoveAvatar = () => {
@@ -764,10 +771,7 @@ export default function Settings({
                   key={preset.id}
                   type="button"
                   onClick={() => {
-                    if (onUpdateUserProfile) {
-                      onUpdateUserProfile({ avatar: preset.url });
-                      showNotification('success', `Avatar "${preset.name}" selecionado!`);
-                    }
+                    saveAvatar(preset.url, `Avatar "${preset.name}" selecionado!`);
                   }}
                   className={`p-3 rounded-xl border flex items-center gap-3 transition-all cursor-pointer text-left ${
                     isSelected
