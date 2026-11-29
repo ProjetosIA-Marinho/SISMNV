@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Sparkles, 
@@ -27,6 +27,8 @@ import Editor from './components/Editor';
 import Settings from './components/Settings';
 import Finance from './components/Finance';
 import Login from './components/Login';
+import { supabase } from './lib/supabase';
+import { buildAuthUser } from './lib/auth';
 
 import { Document, Member, Activity, Tab, Template, CalendarEvent, AuthUser } from './types';
 import { MNV_LOGO_BASE64 } from './assets/logoMnvBase64';
@@ -127,7 +129,27 @@ export default function App() {
     }
   };
 
+  // A sessão de verdade é a do Supabase: se ela não existir (ou expirar), volta para o login
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (!data.session) {
+        setCurrentUser(null);
+        sessionStorage.removeItem('sismnv_auth_user');
+      } else {
+        setCurrentUser(prev => prev ?? buildAuthUser(data.session!.user));
+      }
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        setCurrentUser(null);
+        sessionStorage.removeItem('sismnv_auth_user');
+      }
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
   const handleLogout = () => {
+    supabase.auth.signOut();
     setCurrentUser(null);
     try {
       sessionStorage.removeItem('sismnv_auth_user');
