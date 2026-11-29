@@ -77,6 +77,7 @@ export async function scanReceipt(
   try {
     res = await fetch('/api/scan-receipt', {
       method: 'POST',
+      signal: AbortSignal.timeout(70_000), // nunca fica girando para sempre
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({
         mimeType,
@@ -85,7 +86,10 @@ export async function scanReceipt(
         categories: categories.map((c) => ({ id: c.id, name: c.name, type: c.type, subcategories: c.subcategories })),
       }),
     });
-  } catch {
+  } catch (err: any) {
+    if (err?.name === 'TimeoutError' || err?.name === 'AbortError') {
+      throw new Error('A leitura demorou demais. Tente de novo.');
+    }
     throw new Error('Sem conexão com o servidor. Verifique a internet.');
   }
   const body = await res.json().catch(() => ({}));

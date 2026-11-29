@@ -85,36 +85,57 @@ Extraia os dados para um lançamento. Regras:
 Categorias cadastradas:
 ${catList || '(nenhuma)'}`;
 
-  try {
-    const request = JSON.stringify({
-      contents: [{ role: 'user', parts: [{ inlineData: { mimeType, data } }, { text: prompt }] }],
-      generationConfig: { temperature: 0.1, responseMimeType: 'application/json', responseSchema: RESPONSE_SCHEMA },
+  const started = Date.now();
+  const deadline = started + 50_000; // a Vercel encerra a função em 60s
+  const call = async (model: string, thinking: boolean) => {
+    const generationConfig: any = { temperature: 0.1, responseMimeType: 'application/json', responseSchema: RESPONSE_SCHEMA };
+    if (thinking) generationConfig.thinkingConfig = { thinkingLevel: 'low' }; // extração simples: pensar pouco = resposta rápida
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ inlineData: { mimeType, data } }, { text: prompt }] }],
+        generationConfig,
+      }),
+      signal: AbortSignal.timeout(Math.max(5_000, deadline - Date.now())),
     });
+    return { r, j: (await r.json().catch(() => ({}))) as any };
+  };
+
+  try {
     // Tenta os modelos em ordem: se o Google aposentar um, passa para o próximo
     let gem!: Response;
     let json: any;
+    let usedModel = '';
     for (const model of MODELS) {
-      gem = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: request,
-      });
-      json = await gem.json().catch(() => ({}));
-      const msg = String(json?.error?.message || '');
+      usedModel = model;
+      ({ r: gem, j: json } = await call(model, true));
+      let msg = String(json?.error?.message || '');
+      if (gem.status === 400 && /thinking/i.test(msg)) {
+        // modelo que não aceita o ajuste de raciocínio: tenta sem ele
+        ({ r: gem, j: json } = await call(model, false));
+        msg = String(json?.error?.message || '');
+      }
       const retired = gem.status === 404 || /no longer available|not found|not supported/i.test(msg);
       if (gem.ok || !retired) break;
       console.warn('Gemini model unavailable, trying next:', model, msg);
     }
     if (!gem.ok) {
-      console.error('Gemini error', gem.status, json?.error?.message);
+      console.error('Gemini error', usedModel, gem.status, json?.error?.message, `${Date.now() - started}ms`);
       return res.status(502).json({ error: `A IA não conseguiu ler o arquivo (${json?.error?.message || gem.status}).` });
     }
+    console.log('scan-receipt ok', usedModel, `${Date.now() - started}ms`);
     const text = json?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || '').join('') || '';
     const result = JSON.parse(text);
     if (result.categoriaId && !categories.some((c) => c.id === result.categoriaId)) result.categoriaId = '';
     return res.status(200).json(result);
   } catch (err: any) {
-    console.error('scan-receipt failed', err?.message);
-    return res.status(500).json({ error: 'Falha ao processar o comprovante.' });
+    const timedOut = err?.name === 'TimeoutError' || err?.name === 'AbortError';
+    console.error('scan-receipt failed', err?.name, err?.message, `${Date.now() - started}ms`);
+    return res.status(timedOut ? 504 : 500).json({
+      error: timedOut
+        ? 'A IA demorou demais para responder. Tente de novo ou use uma foto menor/mais nítida.'
+        : 'Falha ao processar o comprovante.',
+    });
   }
 }
