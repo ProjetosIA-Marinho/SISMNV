@@ -29,6 +29,7 @@ import Finance from './components/Finance';
 import Login from './components/Login';
 import { supabase } from './lib/supabase';
 import { buildAuthUser } from './lib/auth';
+import { fetchMyProfile, saveMyProfile, setCachedAvatar } from './lib/profile';
 
 import { Document, Member, Activity, Tab, Template, CalendarEvent, AuthUser } from './types';
 import { SISMNV_LOGO } from './assets/sismnvLogo';
@@ -115,6 +116,23 @@ export default function App() {
     }
   });
 
+  // Busca nome e foto do perfil salvo no servidor (vale para qualquer aparelho)
+  const loadServerProfile = async (userId: string) => {
+    const profile = await fetchMyProfile(userId);
+    if (!profile) return;
+    setCurrentUser(prev => {
+      if (!prev || prev.id !== userId) return prev;
+      const next = {
+        ...prev,
+        ...(profile.avatar ? { avatar: profile.avatar } : {}),
+        ...(profile.name ? { name: profile.name } : {}),
+      };
+      try { sessionStorage.setItem('sismnv_auth_user', JSON.stringify(next)); } catch { /* ignore */ }
+      setCachedAvatar(next.email, profile.avatar);
+      return next;
+    });
+  };
+
   const handleLogin = (user: AuthUser) => {
     setCurrentUser(user);
     try {
@@ -127,6 +145,7 @@ export default function App() {
     } catch (err) {
       console.error('Failed to save user session', err);
     }
+    loadServerProfile(user.id);
   };
 
   // A sessão de verdade é a do Supabase: se ela não existir (ou expirar), volta para o login
@@ -136,7 +155,14 @@ export default function App() {
         setCurrentUser(null);
         sessionStorage.removeItem('sismnv_auth_user');
       } else {
-        setCurrentUser(prev => prev ?? buildAuthUser(data.session!.user));
+        const sessionUser = data.session.user;
+        setCurrentUser(prev => {
+          const base = buildAuthUser(sessionUser);
+          return prev && prev.id === sessionUser.id
+            ? { ...base, name: prev.name, avatar: prev.avatar, rememberMe: prev.rememberMe }
+            : base;
+        });
+        loadServerProfile(sessionUser.id);
       }
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
@@ -172,6 +198,16 @@ export default function App() {
       ));
     } catch (err) {
       console.error('Failed to update user profile in storage', err);
+    }
+
+    // grava no servidor para a foto/nome aparecerem nos outros aparelhos e na tela de login
+    if (updatedFields.avatar !== undefined || updatedFields.name !== undefined) {
+      saveMyProfile(currentUser.id, { avatar: updatedFields.avatar, name: updatedFields.name }).then(({ avatar }) => {
+        if (avatar) {
+          setCachedAvatar(updated.email, avatar);
+          setCurrentUser(prev => (prev ? { ...prev, avatar } : prev));
+        }
+      });
     }
   };
 

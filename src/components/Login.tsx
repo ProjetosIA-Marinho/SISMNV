@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Lock, 
@@ -21,6 +21,7 @@ import {
 import { AuthUser } from '../types';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { buildAuthUser } from '../lib/auth';
+import { fetchLoginAvatar, getCachedAvatar, setCachedAvatar } from '../lib/profile';
 
 interface LoginProps {
   onLogin: (user: AuthUser) => void;
@@ -29,42 +30,6 @@ interface LoginProps {
   systemLogo?: string | null;
 }
 
-interface DemoProfile {
-  name: string;
-  email: string;
-  role: string;
-  accessLevel: 'Admin' | 'Editor' | 'Viewer';
-  avatar: string;
-  badge: string;
-}
-
-const DEMO_PROFILES: DemoProfile[] = [
-  {
-    name: 'Admin User',
-    email: 'projetosia.marinho@gmail.com',
-    role: 'Administrador Geral',
-    accessLevel: 'Admin',
-    avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCxBAshwmUynhjtsH0L8ebm92U3El4HH-3A00rJylXxlQuL0uGPeeWORWgxNzOAEmJE6MK7GyaSybaqE_II6ITA0atSLAEh_KMtsCC5T5hdyGh0vw5CFdb_FGN29Jt0jAwgQBIaQpfNxRWjzykYlLb2bwOvPGreTFjPKxRNYeOe7MA2-tr89WCtq2cDJKCA1JOb4DWq1kNvNqFOH3ORegq2nL8-ibRGtWHDBDZNjmnYSfpDfalXirFvog',
-    badge: 'Acesso Total'
-  },
-  {
-    name: 'Ítalo Diego Mariano',
-    email: 'italo.marinho@sismnv.com',
-    role: 'Pr. Presidente',
-    accessLevel: 'Admin',
-    avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCHoCx7zauWtM2AxcoTXkOi_IhoJ5BEkIUlM04I4dOiwSYis14Xh8LM8oPIDkVhp6gpIIAOq5aoHCurmYLDGR3yGzTdBai6ch2yIRJkG7JlGAdyPKqMytDzx2C1c26JRYYN1OLkIOOwDEn0dEze7OcRo7DY1P25v9sFUWjjQr9BTKvDs3nDhOqS_TcQvTEBsSJAtTk6VpNP_ebzbtdHIs3FXbNpkYAlht-_FRppRLFdSjeHJkcZuKP5UA',
-    badge: 'Presidência'
-  },
-  {
-    name: 'Mariana Oliveira',
-    email: 'mariana.o@auraquery.com',
-    role: 'Diretoria / Secretária',
-    accessLevel: 'Editor',
-    avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuArGVb-uVa1SdApjoN4NypDZY3tFdPAec9sCR0leIXlRcNtjo28RNCYfsAb_bKvjw0FR2vPBoKV5gnEDld7Nu2YbHtUchYOw_AJYFGq4xgrFIVTUo0AcUN2XmJKXwALBfzIzXO_AyfDhQFynyHDZl2Z8aeIRDNrS2P0ofgKn84XoNLPa0ZXAaPLe4OpEa9-hx8kT_CBd7xpCqt_gCnA-S1rlQoH687iJj0Rr55-PZai2j-3k3y3eep8hA',
-    badge: 'Editor de Atas'
-  }
-];
-
 export default function Login({ 
   onLogin, 
   isHighContrast, 
@@ -72,9 +37,29 @@ export default function Login({
   systemLogo 
 }: LoginProps) {
   const [email, setEmail] = useState(() => {
-    return localStorage.getItem('sismnv_remembered_email') || 'projetosia.marinho@gmail.com';
+    return localStorage.getItem('sismnv_remembered_email') || '';
   });
   const [password, setPassword] = useState('');
+
+  // Foto do usuário: aparece no lugar do cadeado assim que o e-mail digitado é reconhecido
+  const [userAvatar, setUserAvatar] = useState<string | null>(() => (email ? getCachedAvatar(email) : null));
+  useEffect(() => {
+    const typed = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typed)) {
+      setUserAvatar(null);
+      return;
+    }
+    setUserAvatar(getCachedAvatar(typed));
+    if (!isSupabaseConfigured) return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      const avatar = await fetchLoginAvatar(typed);
+      if (cancelled || avatar === undefined) return; // sem resposta do servidor: mantém a foto guardada
+      setUserAvatar(avatar);
+      setCachedAvatar(typed, avatar);
+    }, 450);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [email]);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(() => {
     return localStorage.getItem('sismnv_remembered_email') !== null ? true : true;
@@ -125,12 +110,6 @@ export default function Login({
     }
 
     onLogin({ ...buildAuthUser(data.user), rememberMe });
-  };
-
-  const handleSelectProfile = (profile: DemoProfile) => {
-    setEmail(profile.email);
-    setPassword('');
-    setError(null);
   };
 
   const handleForgotSubmit = async (e: React.FormEvent) => {
@@ -190,7 +169,7 @@ export default function Login({
                 v1.2.0
               </span>
             </div>
-            <p className="text-[10px] text-zinc-500 tracking-wide">Sistema Integrado de Gestão & Atas</p>
+            <p className="text-[10px] text-zinc-500 tracking-wide">Sistema Financeiro MNV</p>
           </div>
         </div>
 
@@ -226,9 +205,19 @@ export default function Login({
             
             {/* Header Icon and Title */}
             <div className="text-center mb-7">
-              <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600/10 border border-indigo-500/20 text-indigo-400 mb-4 shadow-inner">
-                <Lock className="w-7 h-7" />
-              </div>
+              {userAvatar ? (
+                <img
+                  src={userAvatar}
+                  alt="Foto do usuário"
+                  referrerPolicy="no-referrer"
+                  onError={() => setUserAvatar(null)}
+                  className="inline-block w-20 h-20 rounded-full object-cover mb-4 ring-4 ring-indigo-500/30 shadow-lg shadow-indigo-600/20"
+                />
+              ) : (
+                <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600/10 border border-indigo-500/20 text-indigo-400 mb-4 shadow-inner">
+                  <Lock className="w-7 h-7" />
+                </div>
+              )}
               <h1 className="text-2xl font-bold tracking-tight font-sans">
                 Acesse sua Conta
               </h1>
@@ -364,51 +353,6 @@ export default function Login({
               </button>
             </form>
 
-            {/* Quick Demo Access Section */}
-            <div className="mt-7 pt-6 border-t border-zinc-800/60">
-              <p className={`text-[11px] font-semibold text-center uppercase tracking-wider mb-3 ${
-                isHighContrast ? 'text-zinc-500' : 'text-zinc-500'
-              }`}>
-                Acesso Rápido para Demonstração
-              </p>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                {DEMO_PROFILES.map((profile) => {
-                  const isSelected = email.toLowerCase() === profile.email.toLowerCase();
-                  return (
-                    <button
-                      key={profile.email}
-                      type="button"
-                      onClick={() => handleSelectProfile(profile)}
-                      className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${
-                        isSelected 
-                          ? 'border-indigo-500/60 bg-indigo-500/10 text-indigo-300 ring-1 ring-indigo-500/30' 
-                          : isHighContrast 
-                            ? 'bg-zinc-50 border-zinc-200 hover:bg-zinc-100 text-zinc-700' 
-                            : 'bg-zinc-950/40 border-zinc-800 hover:bg-zinc-800/50 text-zinc-300'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <img 
-                          src={profile.avatar} 
-                          alt={profile.name} 
-                          referrerPolicy="no-referrer"
-                          className="w-5 h-5 rounded-full object-cover shrink-0" 
-                        />
-                        <span className="text-[11px] font-bold truncate">{profile.name.split(' ')[0]}</span>
-                      </div>
-                      <span className="text-[9px] font-medium opacity-70 truncate block">{profile.badge}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Bottom Security Badge */}
-            <div className="mt-6 flex items-center justify-center gap-1.5 text-[11px] text-zinc-500">
-              <ShieldCheck size={14} className="text-emerald-500" />
-              <span>Ambiente criptografado e auditado com IA</span>
-            </div>
           </div>
         </motion.div>
       </main>
