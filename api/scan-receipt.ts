@@ -36,14 +36,14 @@ const RESPONSE_SCHEMA = {
     descricao: { type: 'STRING', description: 'Descrição curta do lançamento, em português (ex: "Conta de energia - Enel", "Compra de materiais de limpeza")' },
     favorecido: { type: 'STRING', description: 'Nome de quem recebeu o dinheiro (em despesas) ou de quem pagou (em receitas)' },
     documento: { type: 'STRING', description: 'CPF/CNPJ do favorecido/pagador, se aparecer' },
-    formaPagamento: { type: 'STRING', enum: ['pix', 'boleto', 'cartão', 'dinheiro', 'débito automático', 'transferência', 'cheque', ''] },
+    formaPagamento: { type: 'STRING', enum: ['pix', 'boleto', 'cartão', 'dinheiro', 'débito automático', 'transferência', 'cheque'], description: 'Omita se o comprovante não mostrar a forma de pagamento' },
     categoriaId: { type: 'STRING', description: 'id da categoria da lista que melhor combina, ou vazio' },
     subcategoria: { type: 'STRING', description: 'subcategoria da categoria escolhida que melhor combina, ou vazio' },
     observacao: { type: 'STRING', description: 'Detalhes úteis: nº do documento, ID da transação Pix, itens principais' },
     legivel: { type: 'BOOLEAN', description: 'false se a imagem não for um comprovante ou estiver ilegível' },
     avisos: { type: 'ARRAY', items: { type: 'STRING' }, description: 'Campos incertos que o usuário deve conferir' },
   },
-  required: ['tipo', 'valor', 'data', 'descricao', 'favorecido', 'formaPagamento', 'legivel'],
+  required: ['tipo', 'valor', 'data', 'descricao', 'favorecido', 'legivel'],
 };
 
 export default async function handler(req: any, res: any) {
