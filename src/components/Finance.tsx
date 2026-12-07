@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { scanReceipt, fileToReceiptDataUrl, type ReceiptScanResult } from '../lib/receiptScan';
+import { accountBalance, cashDate } from '../lib/accountBalance';
 import { 
   ArrowUpRight, 
   ArrowDownRight,
@@ -855,28 +856,15 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
 
   // --- DYNAMIC BALANCE RECALCULATION ---
   useEffect(() => {
-    const updatedAccounts = accounts.map(acc => {
-      let balance = Number(acc.initialBalance);
-      
-      transactions.forEach(tx => {
-        if (tx.accountId === acc.id) {
-          if (tx.type === 'entrada') balance += tx.value;
-          else balance -= tx.value;
-        }
-      });
-
-      transfers.forEach(tf => {
-        if (tf.sourceAccountId === acc.id) balance -= tf.value;
-        if (tf.destinationAccountId === acc.id) balance += tf.value;
-      });
-
-      return { ...acc, currentBalance: balance };
-    });
+    const updatedAccounts = accounts.map(acc => ({
+      ...acc,
+      currentBalance: accountBalance(acc, transactions, transfers),
+    }));
 
     if (JSON.stringify(updatedAccounts) !== JSON.stringify(accounts)) {
       setAccounts(updatedAccounts);
     }
-  }, [transactions, transfers]);
+  }, [transactions, transfers, accounts]);
 
   // --- FINANCIAL CALCULATIONS REMOVED TO BE MOVED BELOW STATE DECLARATIONS ---
 
@@ -1362,21 +1350,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
 
     let yearInitialCash = 0;
     accounts.forEach(acc => {
-      let b = Number(acc.initialBalance);
-      transactions.forEach(t => {
-        const d = t.dataRecebido || t.dataLancamento || t.date;
-        if (t.accountId === acc.id && d < cutoffYearStart) {
-          if (t.type === 'entrada') b += t.value;
-          else b -= t.value;
-        }
-      });
-      transfers.forEach(tf => {
-        if (tf.date < cutoffYearStart) {
-          if (tf.destinationAccountId === acc.id) b += tf.value;
-          if (tf.sourceAccountId === acc.id) b -= tf.value;
-        }
-      });
-      yearInitialCash += b;
+      yearInitialCash += accountBalance(acc, transactions, transfers, { cutoff: cutoffYearStart, txDate: cashDate });
     });
 
     const monthlyInflow = Array(12).fill(0);
@@ -1580,21 +1554,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
   const getAccountBalanceAtDate = (accId: string, cutoffDate: string) => {
     const acc = accounts.find(a => a.id === accId);
     if (!acc) return 0;
-    let bal = Number(acc.initialBalance);
-    transactions.forEach(t => {
-      const txDate = t.dataRecebido || t.dataLancamento || t.date;
-      if (t.accountId === accId && txDate <= cutoffDate) {
-        if (t.type === 'entrada') bal += t.value;
-        else bal -= t.value;
-      }
-    });
-    transfers.forEach(tf => {
-      if (tf.date <= cutoffDate) {
-        if (tf.destinationAccountId === accId) bal += tf.value;
-        if (tf.sourceAccountId === accId) bal -= tf.value;
-      }
-    });
-    return bal;
+    return accountBalance(acc, transactions, transfers, { cutoff: cutoffDate, inclusive: true, txDate: cashDate });
   };
 
   // --- FINANCIAL CALCULATIONS ---
@@ -1663,18 +1623,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
   const getAccountRealBalance = (accId: string) => {
     const acc = accounts.find(a => a.id === accId);
     if (!acc) return 0;
-    let bal = Number(acc.initialBalance || 0);
-    transactions.forEach(t => {
-      if (t.accountId === accId) {
-        if (t.type === 'entrada') bal += t.value;
-        else bal -= t.value;
-      }
-    });
-    transfers.forEach(tf => {
-      if (tf.destinationAccountId === accId) bal += tf.value;
-      if (tf.sourceAccountId === accId) bal -= tf.value;
-    });
-    return bal;
+    return accountBalance(acc, transactions, transfers);
   };
 
   const totalBankBalance = accounts.reduce((sum, acc) => sum + getAccountRealBalance(acc.id), 0);
@@ -3385,21 +3334,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
       
       let initialCash = 0;
       accounts.forEach(acc => {
-        let b = Number(acc.initialBalance);
-        transactions.forEach(t => {
-          const d = t.dataRecebido || t.dataLancamento || t.date;
-          if (t.accountId === acc.id && d < cutoff) {
-            if (t.type === 'entrada') b += t.value;
-            else b -= t.value;
-          }
-        });
-        transfers.forEach(tf => {
-          if (tf.date < cutoff) {
-            if (tf.destinationAccountId === acc.id) b += tf.value;
-            if (tf.sourceAccountId === acc.id) b -= tf.value;
-          }
-        });
-        initialCash += b;
+        initialCash += accountBalance(acc, transactions, transfers, { cutoff, txDate: cashDate });
       });
 
       const monthInflow = Array(12).fill(0);
@@ -4276,7 +4211,8 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
 
     const hasActiveRange = !!(startDate || endDate);
 
-    let initialBalanceForPeriod = Number(acc.initialBalance);
+    // saldo no início do período, respeitando a data do saldo inicial da conta
+    let initialBalanceForPeriod = accountBalance(acc, transactions, transfers, { cutoff: hasActiveRange ? (startDate || '0000-01-01') : '0000-01-01' });
     let periodInflows = 0;
     let periodOutflows = 0;
     let periodTransfersIn = 0;
@@ -4286,8 +4222,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
       if (tx.accountId === acc.id) {
         if (hasActiveRange) {
           if (tx.date < startDate) {
-            if (tx.type === 'entrada') initialBalanceForPeriod += tx.value;
-            else initialBalanceForPeriod -= tx.value;
+            // já contado no saldo inicial do período
           } else if (tx.date >= startDate && tx.date <= endDate) {
             if (tx.type === 'entrada') periodInflows += tx.value;
             else periodOutflows += tx.value;
@@ -4302,8 +4237,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
     transfers.forEach(tf => {
       if (hasActiveRange) {
         if (tf.date < startDate) {
-          if (tf.sourceAccountId === acc.id) initialBalanceForPeriod -= tf.value;
-          if (tf.destinationAccountId === acc.id) initialBalanceForPeriod += tf.value;
+          // já contado no saldo inicial do período
         } else if (tf.date >= startDate && tf.date <= endDate) {
           if (tf.sourceAccountId === acc.id) periodTransfersOut += tf.value;
           if (tf.destinationAccountId === acc.id) periodTransfersIn += tf.value;
@@ -7387,7 +7321,8 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
 
                 const hasActiveRange = !!(startDate || endDate);
 
-                let initialBalanceForPeriod = Number(acc.initialBalance);
+                // saldo no início do período, respeitando a data do saldo inicial da conta
+                let initialBalanceForPeriod = accountBalance(acc, transactions, transfers, { cutoff: hasActiveRange ? (startDate || '0000-01-01') : '0000-01-01' });
                 let periodInflows = 0;
                 let periodOutflows = 0;
                 let periodTransfersIn = 0;
@@ -7397,8 +7332,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                   if (tx.accountId === acc.id) {
                     if (hasActiveRange) {
                       if (tx.date < startDate) {
-                        if (tx.type === 'entrada') initialBalanceForPeriod += tx.value;
-                        else initialBalanceForPeriod -= tx.value;
+                        // já contado no saldo inicial do período
                       } else if (tx.date >= startDate && tx.date <= endDate) {
                         if (tx.type === 'entrada') periodInflows += tx.value;
                         else periodOutflows += tx.value;
@@ -7413,8 +7347,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                 transfers.forEach(tf => {
                   if (hasActiveRange) {
                     if (tf.date < startDate) {
-                      if (tf.sourceAccountId === acc.id) initialBalanceForPeriod -= tf.value;
-                      if (tf.destinationAccountId === acc.id) initialBalanceForPeriod += tf.value;
+                      // já contado no saldo inicial do período
                     } else if (tf.date >= startDate && tf.date <= endDate) {
                       if (tf.sourceAccountId === acc.id) periodTransfersOut += tf.value;
                       if (tf.destinationAccountId === acc.id) periodTransfersIn += tf.value;
