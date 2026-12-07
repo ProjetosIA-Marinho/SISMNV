@@ -1,4 +1,5 @@
 import React, { useState, useRef, useMemo } from 'react';
+import MoneyInput from './MoneyInput';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Upload,
@@ -1033,12 +1034,10 @@ export const BulkTransferImportModal: React.FC<BulkTransferImportModalProps> = (
 
                           {/* Valor */}
                           <td className="p-3">
-                            <input
-                              type="number"
-                              step="0.01"
+                            <MoneyInput
                               min="0"
                               value={row.value || ''}
-                              onChange={(e) => updateRow(row.id, 'value', parseFloat(e.target.value) || 0)}
+                              onValueChange={(v) => updateRow(row.id, 'value', parseFloat(v) || 0)}
                               placeholder="0,00"
                               className={`text-[11px] font-mono font-bold px-2 py-1 rounded border focus:outline-none w-full ${
                                 isHighContrast ? 'bg-white border-zinc-200 text-zinc-900' : 'bg-zinc-900 border-zinc-800 text-indigo-400'
