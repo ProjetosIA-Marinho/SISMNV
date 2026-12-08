@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Select from './Select';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Users, 
@@ -338,7 +339,7 @@ export default function Members({
         }`}>
           <div className="flex-1 min-w-0">
             <label className="text-[10px] font-bold text-zinc-500 px-1 block mb-0.5 uppercase tracking-wide">Cargo</label>
-            <select
+            <Select
               value={selectedCargo}
               onChange={(e) => setSelectedCargo(e.target.value)}
               className={`w-full bg-transparent border-none focus:ring-0 text-xs focus:outline-none cursor-pointer ${
@@ -350,7 +351,7 @@ export default function Members({
                   {cargo === 'Todos' ? 'Todos os Cargos' : cargo}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div className={`hidden sm:block w-px h-8 ${isHighContrast ? 'bg-zinc-200' : 'bg-zinc-800'}`} />
           <div className="flex-1 space-y-1">
@@ -973,7 +974,7 @@ export default function Members({
                             {/* Estado Civil */}
                             <div>
                               <label className="text-[11px] font-bold text-zinc-500 block mb-1">Estado Civil *</label>
-                              <select
+                              <Select
                                 value={memberEstadoCivil}
                                 onChange={(e) => setMemberEstadoCivil(e.target.value as any)}
                                 className={`w-full border rounded-xl px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none transition-all cursor-pointer ${
@@ -987,7 +988,7 @@ export default function Members({
                                 <option value="Divorciado">Divorciado(a)</option>
                                 <option value="União Estável">União Estável</option>
                                 <option value="Viúvo">Viúvo(a)</option>
-                              </select>
+                              </Select>
                             </div>
 
                             {/* Nome do cônjuge (aparece condicionalmente) */}
@@ -1296,7 +1297,7 @@ export default function Members({
                             {/* Função */}
                             <div className="md:col-span-2">
                               <label className="text-[11px] font-bold text-zinc-500 block mb-1">Função *</label>
-                              <select
+                              <Select
                                 value={memberFuncao}
                                 onChange={(e) => setMemberFuncao(e.target.value)}
                                 className={`w-full border rounded-xl px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none transition-all cursor-pointer ${
@@ -1335,13 +1336,13 @@ export default function Members({
                                     <option value="Secretário">Secretário</option>
                                   </>
                                 )}
-                              </select>
+                              </Select>
                             </div>
 
                             {/* Status */}
                             <div className="md:col-span-2">
                               <label className="text-[11px] font-bold text-zinc-500 block mb-1">Situação Cadastral *</label>
-                              <select
+                              <Select
                                 value={memberStatus}
                                 onChange={(e) => setMemberStatus(e.target.value as any)}
                                 className={`w-full border rounded-xl px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none transition-all cursor-pointer ${
@@ -1352,7 +1353,7 @@ export default function Members({
                               >
                                 <option value="Ativo">Ativo (Em Exercício de Função)</option>
                                 <option value="Inativo">Inativo (Mandato Expirado / Afastado)</option>
-                              </select>
+                              </Select>
                             </div>
                           </div>
                         </div>

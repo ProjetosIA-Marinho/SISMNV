@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Select from './Select';
 import { 
   googleSignIn, 
   fetchGoogleDoc, 
@@ -1855,7 +1856,7 @@ export default function Documents({
                       </div>
                       <div>
                         <label className="text-[11px] font-bold text-zinc-500 block mb-1">Pasta Destino</label>
-                        <select
+                        <Select
                           value={newDocFolder}
                           onChange={(e) => {
                             setNewDocFolder(e.target.value);
@@ -1868,13 +1869,13 @@ export default function Documents({
                           {folders.map((f) => (
                             <option key={f} value={f}>{f}</option>
                           ))}
-                        </select>
+                        </Select>
                       </div>
                     </div>
 
                     <div>
                       <label className="text-[11px] font-bold text-zinc-500 block mb-1">Subpasta (Opcional)</label>
-                      <select
+                      <Select
                         value={newDocSubfolder}
                         onChange={(e) => setNewDocSubfolder(e.target.value)}
                         className={`w-full border rounded-xl px-3 py-2 text-xs focus:border-indigo-500 ${
@@ -1885,7 +1886,7 @@ export default function Documents({
                         {(subfolders[newDocFolder] || []).map((sub) => (
                           <option key={sub} value={sub}>{sub}</option>
                         ))}
-                      </select>
+                      </Select>
                     </div>
                   </>
                 )}
@@ -2427,7 +2428,7 @@ export default function Documents({
               <form onSubmit={handleTransferFolderSubmit} className="p-6 space-y-4">
                 <div>
                   <label className="text-[11px] font-bold text-zinc-500 block mb-1">Mover para dentro da pasta (como subpasta):</label>
-                  <select
+                  <Select
                     required
                     value={transferDestinationFolder}
                     onChange={(e) => setTransferDestinationFolder(e.target.value)}
@@ -2442,7 +2443,7 @@ export default function Documents({
                         <option key={f} value={f}>{f}</option>
                       ))
                     }
-                  </select>
+                  </Select>
                 </div>
 
                 <div className="pt-2 flex gap-3">
@@ -2691,7 +2692,7 @@ export default function Documents({
               <form onSubmit={handleMoveDocSubmit} className="p-6 space-y-4">
                 <div>
                   <label className="text-[11px] font-bold text-zinc-500 block mb-1">Escolha a pasta / subpasta de destino:</label>
-                  <select
+                  <Select
                     required
                     value={moveDocDestination}
                     onChange={(e) => setMoveDocDestination(e.target.value)}
@@ -2711,7 +2712,7 @@ export default function Documents({
                         ))}
                       </React.Fragment>
                     ))}
-                  </select>
+                  </Select>
                 </div>
 
                 <div className="pt-2 flex gap-3">

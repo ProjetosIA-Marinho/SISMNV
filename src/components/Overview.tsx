@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Select from './Select';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Send, 
@@ -733,7 +734,7 @@ export default function Overview({
                 {/* Event Type */}
                 <div className="space-y-1">
                   <label className="text-[9px] font-bold text-zinc-500 uppercase tracking-wider block">Tipo de Compromisso</label>
-                  <select
+                  <Select
                     value={eventFormType}
                     onChange={(e) => setEventFormType(e.target.value)}
                     className={`w-full border rounded-lg py-1.5 px-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/30 transition-all ${
@@ -747,7 +748,7 @@ export default function Overview({
                     <option value="admin">Administrativo / Contas</option>
                     <option value="planning">Planejamento</option>
                     <option value="other">Outros</option>
-                  </select>
+                  </Select>
                 </div>
 
                 {/* Actions */}

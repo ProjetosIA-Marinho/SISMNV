@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Select from './Select';
 import { motion, AnimatePresence } from 'motion/react';
 import { scanReceipt, fileToReceiptDataUrl, type ReceiptScanResult } from '../lib/receiptScan';
 import { accountBalance, cashDate } from '../lib/accountBalance';
@@ -4735,7 +4736,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
               isHighContrast ? 'bg-white border-zinc-200' : 'bg-zinc-900/40 border-zinc-850'
             }`}>
               <span className="text-[9px] font-bold uppercase text-zinc-500 px-2">Filtrar por:</span>
-              <select
+              <Select
                 value={dashSelectedYear}
                 onChange={(e) => setDashSelectedYear(e.target.value)}
                 className={`text-xs bg-transparent focus:outline-none px-2 py-1 cursor-pointer font-bold ${
@@ -4746,9 +4747,9 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                 {availableDashYears.map(yr => (
                   <option key={yr} value={yr} className={isHighContrast ? 'text-zinc-900' : 'text-zinc-950 bg-zinc-900'}>{yr}</option>
                 ))}
-              </select>
+              </Select>
               <div className={`h-4 w-px ${isHighContrast ? 'bg-zinc-200' : 'bg-zinc-800'}`} />
-              <select
+              <Select
                 value={dashSelectedMonth}
                 onChange={(e) => setDashSelectedMonth(e.target.value)}
                 className={`text-xs bg-transparent focus:outline-none px-2 py-1 cursor-pointer font-bold ${
@@ -4759,7 +4760,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                 {monthsList.map(mo => (
                   <option key={mo.value} value={mo.value} className={isHighContrast ? 'text-zinc-900' : 'text-zinc-950 bg-zinc-900'}>{mo.label}</option>
                 ))}
-              </select>
+              </Select>
             </div>
           )}
           
@@ -7754,7 +7755,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
               {/* Filter by Bank Account */}
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-black uppercase tracking-wider text-zinc-500">Conta:</span>
-                <select
+                <Select
                   value={txSelectedAccountId}
                   onChange={(e) => setTxSelectedAccountId(e.target.value)}
                   className={`text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -7765,13 +7766,13 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                   {accounts.map(acc => (
                     <option key={acc.id} value={acc.id}>{acc.name} ({acc.bankName})</option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               {/* Filter by Category */}
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-black uppercase tracking-wider text-zinc-500">Categoria:</span>
-                <select
+                <Select
                   value={txSelectedCategoryId}
                   onChange={(e) => setTxSelectedCategoryId(e.target.value)}
                   className={`text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -7784,7 +7785,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                     .map(cat => (
                       <option key={cat.id} value={cat.id}>{cat.name}</option>
                     ))}
-                </select>
+                </Select>
               </div>
 
               {/* Filter by Status (Recebido / Pago) */}
@@ -7792,7 +7793,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                 <span className="text-[10px] font-black uppercase tracking-wider text-zinc-500">
                   {txFilterType === 'entrada' ? 'Recebido:' : txFilterType === 'saida' ? 'Pago:' : 'Situação:'}
                 </span>
-                <select
+                <Select
                   value={txStatusFilter}
                   onChange={(e) => setTxStatusFilter(e.target.value)}
                   className={`text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -7822,13 +7823,13 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                       <option value="pendente">Pendentes (A Receber / A Pagar)</option>
                     </>
                   )}
-                </select>
+                </Select>
               </div>
 
               {/* Filter by Year */}
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-black uppercase tracking-wider text-zinc-500">Ano:</span>
-                <select
+                <Select
                   value={txSelectedYear}
                   onChange={(e) => setTxSelectedYear(e.target.value)}
                   className={`text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -7839,13 +7840,13 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                   {availableDashYears.map(year => (
                     <option key={year} value={year}>{year}</option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               {/* Filter by Month */}
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-black uppercase tracking-wider text-zinc-500">Mês:</span>
-                <select
+                <Select
                   value={txSelectedMonth}
                   onChange={(e) => setTxSelectedMonth(e.target.value)}
                   className={`text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -7856,13 +7857,13 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                   {monthsList.map(m => (
                     <option key={m.value} value={m.value}>{m.label}</option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               {/* Filter by Period */}
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[10px] font-black uppercase tracking-wider text-zinc-500">Período:</span>
-                <select
+                <Select
                   value={txSelectedPeriod}
                   onChange={(e) => setTxSelectedPeriod(e.target.value)}
                   className={`text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -7874,7 +7875,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                   <option value="30d">Últimos 30 dias</option>
                   <option value="90d">Últimos 90 dias</option>
                   <option value="custom">Personalizado</option>
-                </select>
+                </Select>
 
                 {txSelectedPeriod === 'custom' && (
                   <div className="flex items-center gap-2 ml-2">
@@ -8277,7 +8278,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                       {/* Items Per Page Selector */}
                       <div className="flex items-center gap-2">
                         <span className="text-[11px] font-medium text-zinc-500">Linhas por página:</span>
-                        <select
+                        <Select
                           value={txItemsPerPage}
                           onChange={(e) => {
                             setTxItemsPerPage(Number(e.target.value));
@@ -8291,7 +8292,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                           <option value={25}>25</option>
                           <option value={50}>50</option>
                           <option value={100}>100</option>
-                        </select>
+                        </Select>
                       </div>
 
                       {/* Navigation Buttons */}
@@ -8639,7 +8640,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                   )}
                 </div>
 
-                <select
+                <Select
                   value={cardBrandFilter}
                   onChange={(e) => setCardBrandFilter(e.target.value)}
                   className={`text-xs px-3 py-2 rounded-xl border font-medium focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer ${
@@ -8652,7 +8653,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                   <option value="elo">Elo</option>
                   <option value="amex">Amex</option>
                   <option value="hipercard">Hipercard</option>
-                </select>
+                </Select>
               </div>
             </div>
 
@@ -9060,7 +9061,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                           <span className="text-[10px] font-black uppercase tracking-wider text-zinc-500 flex items-center gap-1">
                             <Calendar size={11} className="text-indigo-400" /> Ano:
                           </span>
-                          <select
+                          <Select
                             value={cardTxSelectedYear}
                             onChange={(e) => setCardTxSelectedYear(e.target.value)}
                             className={`text-xs font-semibold px-2.5 py-1.5 rounded-xl border focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer ${
@@ -9071,13 +9072,13 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                             {availableCardTxYears.map(yr => (
                               <option key={yr} value={yr}>{yr}</option>
                             ))}
-                          </select>
+                          </Select>
                         </div>
 
                         {/* Filtro por Mês */}
                         <div className="flex items-center gap-1.5">
                           <span className="text-[10px] font-black uppercase tracking-wider text-zinc-500">Mês:</span>
-                          <select
+                          <Select
                             value={cardTxSelectedMonth}
                             onChange={(e) => setCardTxSelectedMonth(e.target.value)}
                             className={`text-xs font-semibold px-2.5 py-1.5 rounded-xl border focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer ${
@@ -9088,7 +9089,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                             {monthsList.map(m => (
                               <option key={m.value} value={m.value}>{m.label}</option>
                             ))}
-                          </select>
+                          </Select>
                         </div>
 
                         {/* Filtro por Cartão */}
@@ -9096,7 +9097,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                           <span className="text-[10px] font-black uppercase tracking-wider text-zinc-500 flex items-center gap-1">
                             <CreditCard size={11} className="text-indigo-400" /> Cartão:
                           </span>
-                          <select
+                          <Select
                             value={cardTxSelectedCardId}
                             onChange={(e) => setCardTxSelectedCardId(e.target.value)}
                             className={`text-xs font-semibold px-2.5 py-1.5 rounded-xl border focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer max-w-[200px] truncate ${
@@ -9107,13 +9108,13 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                             {creditCards.map(c => (
                               <option key={c.id} value={c.id}>{c.name} (•••• {c.lastFourDigits})</option>
                             ))}
-                          </select>
+                          </Select>
                         </div>
 
                         {/* Filtro por Status */}
                         <div className="flex items-center gap-1.5">
                           <span className="text-[10px] font-black uppercase tracking-wider text-zinc-500">Status:</span>
-                          <select
+                          <Select
                             value={cardTxStatusFilter}
                             onChange={(e) => setCardTxStatusFilter(e.target.value)}
                             className={`text-xs font-semibold px-2.5 py-1.5 rounded-xl border focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer ${
@@ -9123,7 +9124,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                             <option value="all">Todos os Status</option>
                             <option value="pago">Pagas</option>
                             <option value="pendente">Pendentes / Aberto</option>
-                          </select>
+                          </Select>
                         </div>
 
                         {/* Botão Limpar Filtros */}
@@ -9607,7 +9608,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
               <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full md:w-auto">
                 {availableCategoryGroups.length > 0 && (
                   <div className="relative min-w-[140px] flex-1 sm:flex-initial">
-                    <select
+                    <Select
                       value={categoryGroupFilter}
                       onChange={(e) => setCategoryGroupFilter(e.target.value)}
                       className={`w-full text-xs font-semibold py-1.5 px-2.5 rounded-lg border outline-none cursor-pointer transition-colors ${
@@ -9620,7 +9621,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                       {availableCategoryGroups.map(grp => (
                         <option key={grp} value={grp}>{grp}</option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 )}
 
@@ -10940,7 +10941,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                             <span className={`text-[10px] uppercase font-bold ${
                               isHighContrast ? 'text-zinc-500' : 'text-zinc-400'
                             }`}>Ano Base:</span>
-                            <select
+                            <Select
                               value={balancoBaseYear}
                               onChange={(e) => setBalancoBaseYear(e.target.value)}
                               className={`text-xs bg-transparent font-bold focus:outline-none cursor-pointer ${
@@ -10950,7 +10951,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                               {balancoAvailableYears.map(y => (
                                 <option key={y} value={y} className={isHighContrast ? 'bg-white text-zinc-900' : 'bg-zinc-900 text-white'}>{y}</option>
                               ))}
-                            </select>
+                            </Select>
                           </div>
 
                           {/* Escopo do Período */}
@@ -10960,7 +10961,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                             <span className={`text-[10px] uppercase font-bold ${
                               isHighContrast ? 'text-zinc-500' : 'text-zinc-400'
                             }`}>Escopo:</span>
-                            <select
+                            <Select
                               value={balancoPeriodScope}
                               onChange={(e) => setBalancoPeriodScope(e.target.value)}
                               className={`text-xs bg-transparent font-bold focus:outline-none cursor-pointer ${
@@ -10986,7 +10987,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                               <option value="10" className={isHighContrast ? 'bg-white text-zinc-900' : 'bg-zinc-900 text-white'}>Outubro</option>
                               <option value="11" className={isHighContrast ? 'bg-white text-zinc-900' : 'bg-zinc-900 text-white'}>Novembro</option>
                               <option value="12" className={isHighContrast ? 'bg-white text-zinc-900' : 'bg-zinc-900 text-white'}>Dezembro</option>
-                            </select>
+                            </Select>
                           </div>
 
                           {/* Toggle Comparar com outro ano */}
@@ -11014,7 +11015,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                               <span className={`text-[10px] uppercase font-bold ${
                                 isHighContrast ? 'text-indigo-700' : 'text-zinc-400'
                               }`}>vs Ano:</span>
-                              <select
+                              <Select
                                 value={balancoCompYear}
                                 onChange={(e) => setBalancoCompYear(e.target.value)}
                                 className={`text-xs bg-transparent font-bold focus:outline-none cursor-pointer ${
@@ -11024,7 +11025,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                                 {balancoAvailableYears.filter(y => y !== balancoBaseYear).map(y => (
                                   <option key={y} value={y} className={isHighContrast ? 'bg-white text-zinc-900' : 'bg-zinc-900 text-white'}>{y}</option>
                                 ))}
-                              </select>
+                              </Select>
                             </div>
                           )}
                         </div>
@@ -12878,7 +12879,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                       {/* COMMON - FORMA DE PAGAMENTO */}
                       <div className="space-y-1">
                         <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Forma de Pagamento *</label>
-                        <select
+                        <Select
                           required
                           value={txFormaPagamento}
                           onChange={(e: any) => setTxFormaPagamento(e.target.value)}
@@ -12893,14 +12894,14 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                           <option value="débito automático">Débito Automático</option>
                           <option value="transferência">Transferência</option>
                           <option value="cheque">Cheque</option>
-                        </select>
+                        </Select>
                       </div>
 
                       {/* SELEÇÃO DO CARTÃO QUANDO FOR CARTÃO */}
                       {txFormaPagamento === 'cartão' && creditCards.length > 0 && (
                         <div className="space-y-1">
                           <label className="text-[10px] font-bold uppercase tracking-wider text-indigo-400">Cartão de Crédito Utilizado</label>
-                          <select
+                          <Select
                             value={txCreditCardId}
                             onChange={(e) => setTxCreditCardId(e.target.value)}
                             className={`w-full text-xs px-3.5 py-2.5 rounded-xl border focus:outline-none focus:ring-1 focus:ring-indigo-500 font-medium ${
@@ -12913,7 +12914,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                                 {card.name} (•••• {card.lastFourDigits}) - {card.bankName}
                               </option>
                             ))}
-                          </select>
+                          </Select>
                         </div>
                       )}
                     </div>
@@ -12921,7 +12922,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                     {/* COMMON - BANCO */}
                     <div className="space-y-1">
                       <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Banco / Conta *</label>
-                      <select
+                      <Select
                         required
                         value={txAccountId}
                         onChange={(e) => setTxAccountId(e.target.value)}
@@ -12933,7 +12934,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                         {accounts.map(acc => (
                           <option key={acc.id} value={acc.id}>{acc.name} (Saldo: {formatCurrency(acc.currentBalance)})</option>
                         ))}
-                      </select>
+                      </Select>
                     </div>
 
                     {/* COMMON - OBSERVACOES */}
@@ -13159,7 +13160,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                         </button>
                       </div>
                       
-                      <select
+                      <Select
                         required
                         value={txCategoryId}
                         onChange={(e) => {
@@ -13175,7 +13176,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                         {categories
                           .filter(c => c.type === 'ambas' || c.type === txType)
                           .map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                      </select>
+                      </Select>
 
                       {/* Inline Category Creation Drawer/Input */}
                       {showInlineCategory && (
@@ -13241,7 +13242,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                         )}
                       </div>
                       
-                      <select
+                      <Select
                         value={txSubcategory}
                         onChange={(e) => setTxSubcategory(e.target.value)}
                         disabled={!txCategoryId}
@@ -13253,7 +13254,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                         {categories.find(c => c.id === txCategoryId)?.subcategories?.map(sub => (
                           <option key={sub} value={sub}>{sub}</option>
                         ))}
-                      </select>
+                      </Select>
 
                       {/* Inline Subcategory Creation Input */}
                       {showInlineSubcategory && txCategoryId && (
@@ -13334,7 +13335,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                           <div className="space-y-1">
                             <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Frequência *</label>
-                            <select
+                            <Select
                               required
                               value={txFrequenciaParcelas}
                               onChange={(e: any) => setTxFrequenciaParcelas(e.target.value)}
@@ -13347,7 +13348,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                               <option value="quinzenal">Quinzenal</option>
                               <option value="mensal">Mensal</option>
                               <option value="anual">Anual</option>
-                            </select>
+                            </Select>
                           </div>
                           <div className="space-y-1">
                             <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Parcela Atual</label>
@@ -13425,7 +13426,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div className="space-y-1">
                             <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Periodicidade *</label>
-                            <select
+                            <Select
                               required
                               value={txFrequenciaParcelas || 'mensal'}
                               onChange={(e: any) => setTxFrequenciaParcelas(e.target.value)}
@@ -13437,7 +13438,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                               <option value="quinzenal">Quinzenal (a cada 15 dias)</option>
                               <option value="semanal">Semanal (toda semana)</option>
                               <option value="anual">Anual (uma vez ao ano)</option>
-                            </select>
+                            </Select>
                           </div>
                           <div className="space-y-1">
                             <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Gerar Lançamentos Para (Repetições) *</label>
@@ -13692,7 +13693,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
 
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Bandeira *</label>
-                    <select
+                    <Select
                       value={cardBrand}
                       onChange={(e: any) => setCardBrand(e.target.value)}
                       className={`w-full text-xs px-3.5 py-2.5 rounded-xl border focus:outline-none focus:ring-1 focus:ring-indigo-500 font-medium ${
@@ -13705,12 +13706,12 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                       <option value="amex">American Express</option>
                       <option value="hipercard">Hipercard</option>
                       <option value="outro">Outra</option>
-                    </select>
+                    </Select>
                   </div>
 
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Status</label>
-                    <select
+                    <Select
                       value={cardStatus}
                       onChange={(e: any) => setCardStatus(e.target.value)}
                       className={`w-full text-xs px-3.5 py-2.5 rounded-xl border focus:outline-none focus:ring-1 focus:ring-indigo-500 font-medium ${
@@ -13720,7 +13721,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                       <option value="active">Ativo / Habilitado</option>
                       <option value="blocked">Bloqueado</option>
                       <option value="inactive">Inativo</option>
-                    </select>
+                    </Select>
                   </div>
                 </div>
 
@@ -13740,7 +13741,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
 
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Conta Bancária de Débito (Opcional)</label>
-                    <select
+                    <Select
                       value={cardBankAccountId}
                       onChange={(e) => setCardBankAccountId(e.target.value)}
                       className={`w-full text-xs px-3.5 py-2.5 rounded-xl border focus:outline-none focus:ring-1 focus:ring-indigo-500 font-medium ${
@@ -13753,7 +13754,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                           {acc.name} ({acc.bankName})
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 </div>
 
@@ -14089,7 +14090,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                     <span>Tipo de Conta *</span>
                     <span className="text-[9px] lowercase font-normal text-zinc-400">escolha uma opção</span>
                   </label>
-                  <select
+                  <Select
                     value={accType}
                     onChange={(e) => setAccType(e.target.value as BankAccountType)}
                     className={`w-full text-xs px-3.5 py-2.5 rounded-xl border focus:outline-none focus:ring-1 focus:ring-indigo-500 font-medium cursor-pointer ${
@@ -14100,7 +14101,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                     <option value="conta_corrente">Conta Corrente</option>
                     <option value="conta_poupanca">Conta Poupança</option>
                     <option value="conta_investimento">Conta Investimento</option>
-                  </select>
+                  </Select>
 
                   {/* Atalhos rápidos para alternar em 1 clique */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-0.5">
@@ -14284,7 +14285,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Conta Origem (Despesa) *</label>
-                    <select
+                    <Select
                       required value={tfSourceId} onChange={(e) => setTfSourceId(e.target.value)}
                       className={`w-full text-xs px-3.5 py-2.5 rounded-xl border focus:outline-none focus:ring-1 focus:ring-indigo-500 font-medium ${
                         isHighContrast ? 'bg-zinc-50 border-zinc-200 text-zinc-900' : 'bg-zinc-950 border-zinc-800 text-zinc-200'
@@ -14292,12 +14293,12 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                     >
                       <option value="">Selecione...</option>
                       {accounts.map(acc => <option key={acc.id} value={acc.id}>{acc.name} (Saldo: {formatCurrency(acc.currentBalance)})</option>)}
-                    </select>
+                    </Select>
                   </div>
 
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Conta Destino (Entrada) *</label>
-                    <select
+                    <Select
                       required value={tfDestId} onChange={(e) => setTfDestId(e.target.value)}
                       className={`w-full text-xs px-3.5 py-2.5 rounded-xl border focus:outline-none focus:ring-1 focus:ring-indigo-500 font-medium ${
                         isHighContrast ? 'bg-zinc-50 border-zinc-200 text-zinc-900' : 'bg-zinc-950 border-zinc-800 text-zinc-200'
@@ -14305,7 +14306,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                     >
                       <option value="">Selecione...</option>
                       {accounts.map(acc => <option key={acc.id} value={acc.id}>{acc.name} (Saldo: {formatCurrency(acc.currentBalance)})</option>)}
-                    </select>
+                    </Select>
                   </div>
                 </div>
 
@@ -14921,7 +14922,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                     {/* Categoria Padrão */}
                     <div className="space-y-1">
                       <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Categoria Padrão</label>
-                      <select
+                      <Select
                         value={entityFormCategory}
                         onChange={(e) => {
                           setEntityFormCategory(e.target.value);
@@ -14937,13 +14938,13 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                           .map(cat => (
                             <option key={cat.id} value={cat.id}>{cat.name}</option>
                           ))}
-                      </select>
+                      </Select>
                     </div>
 
                     {/* Subcategoria Padrão */}
                     <div className="space-y-1">
                       <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Subcategoria Padrão</label>
-                      <select
+                      <Select
                         value={entityFormSubcategory}
                         onChange={(e) => setEntityFormSubcategory(e.target.value)}
                         disabled={!entityFormCategory}
@@ -14955,13 +14956,13 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                         {entityFormCategory && (categories.find(c => c.id === entityFormCategory)?.subcategories || []).map(sub => (
                           <option key={sub} value={sub}>{sub}</option>
                         ))}
-                      </select>
+                      </Select>
                     </div>
 
                     {/* Conta Padrão */}
                     <div className="space-y-1">
                       <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Conta / Caixa Padrão</label>
-                      <select
+                      <Select
                         value={entityFormAccountId}
                         onChange={(e) => setEntityFormAccountId(e.target.value)}
                         className={`w-full text-xs px-3 py-2 rounded-xl border focus:outline-none focus:ring-1 focus:ring-indigo-500 font-medium ${
@@ -14972,13 +14973,13 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                         {accounts.map(acc => (
                           <option key={acc.id} value={acc.id}>{acc.name}</option>
                         ))}
-                      </select>
+                      </Select>
                     </div>
 
                     {/* Forma de Pgto Padrão */}
                     <div className="space-y-1">
                       <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Forma de Pagamento</label>
-                      <select
+                      <Select
                         value={entityFormPaymentMethod}
                         onChange={(e: any) => setEntityFormPaymentMethod(e.target.value)}
                         className={`w-full text-xs px-3 py-2 rounded-xl border focus:outline-none focus:ring-1 focus:ring-indigo-500 font-medium ${
@@ -14992,7 +14993,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                         <option value="débito automático">Débito Automático</option>
                         <option value="transferência">Transferência Bancária</option>
                         <option value="cheque">Cheque</option>
-                      </select>
+                      </Select>
                     </div>
                   </div>
                 </div>
@@ -15088,7 +15089,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                   {/* 3. Tipo */}
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Tipo de Fluxo *</label>
-                    <select
+                    <Select
                       required value={catType} onChange={(e: any) => setCatType(e.target.value)}
                       className={`w-full text-xs px-3.5 py-2 rounded-xl border focus:outline-none focus:ring-1 focus:ring-indigo-500 font-medium ${
                         isHighContrast ? 'bg-zinc-50 border-zinc-200 text-zinc-900' : 'bg-zinc-950 border-zinc-800 text-zinc-200'
@@ -15097,13 +15098,13 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                       <option value="entrada">Receita (Entrada)</option>
                       <option value="saida">Despesa (Saída)</option>
                       <option value="ambas">Ambos os Fluxos</option>
-                    </select>
+                    </Select>
                   </div>
 
                   {/* 4. Grupo */}
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Grupo *</label>
-                    <select
+                    <Select
                       required value={catMainCategory} onChange={(e: any) => setCatMainCategory(e.target.value)}
                       className={`w-full text-xs px-3.5 py-2 rounded-xl border focus:outline-none focus:ring-1 focus:ring-indigo-500 font-medium ${
                         isHighContrast ? 'bg-zinc-50 border-zinc-200 text-zinc-900' : 'bg-zinc-950 border-zinc-800 text-zinc-200'
@@ -15113,7 +15114,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                       <option value="Despesas Fixas">Despesas Fixas</option>
                       <option value="Despesas Variáveis">Despesas Variáveis</option>
                       <option value="Investimentos">Investimentos</option>
-                    </select>
+                    </Select>
                   </div>
                 </div>
 
@@ -16871,7 +16872,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                     }`}>
                       Categoria do Bem *
                     </label>
-                    <select
+                    <Select
                       value={assetFormCategory}
                       onChange={(e) => setAssetFormCategory(e.target.value as any)}
                       className={`w-full px-3 py-2 rounded-xl text-xs border focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer ${
@@ -16883,7 +16884,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                       <option value="Equipamentos e Instrumentos">Equipamentos e Instrumentos</option>
                       <option value="Mobiliário e TI">Mobiliário e TI</option>
                       <option value="Outros Bens">Outros Bens</option>
-                    </select>
+                    </Select>
                   </div>
 
                   <div>

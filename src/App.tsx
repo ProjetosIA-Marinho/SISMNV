@@ -33,6 +33,7 @@ import { fetchMyProfile, saveMyProfile, setCachedAvatar } from './lib/profile';
 
 import { Document, Member, Activity, Tab, Template, CalendarEvent, AuthUser } from './types';
 import { SISMNV_LOGO } from './assets/sismnvLogo';
+import { ThemeContext } from './lib/theme';
 import { 
   INITIAL_DOCUMENTS, 
   INITIAL_MEMBERS, 
@@ -563,6 +564,7 @@ export default function App() {
   }
 
   return (
+    <ThemeContext.Provider value={isHighContrast}>
     <div className={`min-h-screen flex selection:bg-indigo-600 selection:text-white overflow-x-hidden transition-colors duration-300 ${
       isHighContrast ? 'bg-white text-zinc-800' : 'bg-zinc-950 text-zinc-100'
     }`}>
@@ -859,5 +861,6 @@ export default function App() {
         )}
       </AnimatePresence>
     </div>
+    </ThemeContext.Provider>
   );
 }

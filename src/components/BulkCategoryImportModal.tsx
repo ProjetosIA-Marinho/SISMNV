@@ -1,4 +1,5 @@
 import React, { useState, useRef, useMemo } from 'react';
+import Select from './Select';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Upload,
@@ -732,7 +733,7 @@ export const BulkCategoryImportModal: React.FC<BulkCategoryImportModalProps> = (
                     <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">
                       Tipo de Fluxo Padrão
                     </label>
-                    <select
+                    <Select
                       value={defaultType}
                       onChange={e => setDefaultType(e.target.value as any)}
                       className={`w-full px-3 py-1.5 text-xs font-semibold rounded-lg border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -742,14 +743,14 @@ export const BulkCategoryImportModal: React.FC<BulkCategoryImportModalProps> = (
                       <option value="saida">Saída (Despesas)</option>
                       <option value="entrada">Entrada (Receitas)</option>
                       <option value="ambas">Ambas (Receitas e Despesas)</option>
-                    </select>
+                    </Select>
                   </div>
 
                   <div>
                     <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">
                       Grupo Padrão
                     </label>
-                    <select
+                    <Select
                       value={defaultGroup}
                       onChange={e => setDefaultGroup(e.target.value)}
                       className={`w-full px-3 py-1.5 text-xs font-semibold rounded-lg border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -760,14 +761,14 @@ export const BulkCategoryImportModal: React.FC<BulkCategoryImportModalProps> = (
                       <option value="Despesas Variáveis">Despesas Variáveis</option>
                       <option value="Receitas">Receitas</option>
                       <option value="Investimentos">Investimentos</option>
-                    </select>
+                    </Select>
                   </div>
 
                   <div>
                     <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">
                       Se a categoria já existir:
                     </label>
-                    <select
+                    <Select
                       value={mergeStrategy}
                       onChange={e => setMergeStrategy(e.target.value as any)}
                       className={`w-full px-3 py-1.5 text-xs font-semibold rounded-lg border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -776,7 +777,7 @@ export const BulkCategoryImportModal: React.FC<BulkCategoryImportModalProps> = (
                     >
                       <option value="merge">Mesclar subcategorias e dados (Recomendado)</option>
                       <option value="replace">Substituir categorias existentes</option>
-                    </select>
+                    </Select>
                   </div>
                 </div>
               </div>
@@ -936,7 +937,7 @@ export const BulkCategoryImportModal: React.FC<BulkCategoryImportModalProps> = (
 
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="flex items-center gap-1.5">
-                    <select
+                    <Select
                       value={bulkGroup}
                       onChange={e => setBulkGroup(e.target.value)}
                       className={`text-xs px-2.5 py-1 rounded-lg border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -948,7 +949,7 @@ export const BulkCategoryImportModal: React.FC<BulkCategoryImportModalProps> = (
                       <option value="Despesas Fixas">Despesas Fixas</option>
                       <option value="Despesas Variáveis">Despesas Variáveis</option>
                       <option value="Investimentos">Investimentos</option>
-                    </select>
+                    </Select>
                     <button
                       type="button"
                       onClick={applyBulkGroup}
@@ -960,7 +961,7 @@ export const BulkCategoryImportModal: React.FC<BulkCategoryImportModalProps> = (
                   </div>
 
                   <div className="flex items-center gap-1.5">
-                    <select
+                    <Select
                       value={bulkType}
                       onChange={e => setBulkType(e.target.value)}
                       className={`text-xs px-2.5 py-1 rounded-lg border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -971,7 +972,7 @@ export const BulkCategoryImportModal: React.FC<BulkCategoryImportModalProps> = (
                       <option value="entrada">Entrada</option>
                       <option value="saida">Saída</option>
                       <option value="ambas">Ambas</option>
-                    </select>
+                    </Select>
                     <button
                       type="button"
                       onClick={applyBulkType}
@@ -1085,7 +1086,7 @@ export const BulkCategoryImportModal: React.FC<BulkCategoryImportModalProps> = (
 
                           {/* 3. Tipo */}
                           <td className="py-2 px-2">
-                            <select
+                            <Select
                               value={row.type}
                               onChange={e => updateRow(row.id, { type: e.target.value as any })}
                               className={`w-full px-2 py-1 text-xs rounded border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -1095,7 +1096,7 @@ export const BulkCategoryImportModal: React.FC<BulkCategoryImportModalProps> = (
                               <option value="saida">Saída</option>
                               <option value="entrada">Entrada</option>
                               <option value="ambas">Ambas</option>
-                            </select>
+                            </Select>
                           </td>
 
                           {/* 4. Grupo */}

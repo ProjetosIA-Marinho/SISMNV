@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Select from './Select';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   FileCode, 
@@ -897,7 +898,7 @@ export default function Templates({
                     <div className="space-y-1.5">
                       <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Categoria</label>
                       <div className="flex gap-2">
-                        <select 
+                        <Select 
                           value={category}
                           onChange={(e) => setCategory(e.target.value)}
                           className={`p-2.5 rounded-xl border text-xs focus:outline-none transition-all ${
@@ -911,7 +912,7 @@ export default function Templates({
                           <option value="Comercial">Comercial</option>
                           <option value="Quórum">Quórum</option>
                           <option value="Outro">Outro...</option>
-                        </select>
+                        </Select>
                         
                         {category === 'Outro' && (
                           <input 
@@ -1125,7 +1126,7 @@ export default function Templates({
                         </div>
                         <div className="space-y-1">
                           <label className="text-[9px] font-bold uppercase tracking-wider text-zinc-500">Categoria</label>
-                          <select 
+                          <Select 
                             value={smartCategory}
                             onChange={(e) => setSmartCategory(e.target.value)}
                             className={`w-full py-1.5 px-2 rounded-lg border text-xs focus:outline-none ${
@@ -1137,7 +1138,7 @@ export default function Templates({
                             <option value="Comercial">Comercial</option>
                             <option value="Quórum">Quórum</option>
                             <option value="Outro">Geral</option>
-                          </select>
+                          </Select>
                         </div>
                       </div>
                       <div className="space-y-1">

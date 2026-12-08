@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import Select from './Select';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Save, 
@@ -631,7 +632,7 @@ export default function Editor({
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
                   <label className="text-[10px] font-bold text-zinc-500 block">Pasta Principal</label>
-                  <select
+                  <Select
                     value={copyFolder}
                     onChange={(e) => {
                       setCopyFolder(e.target.value);
@@ -644,12 +645,12 @@ export default function Editor({
                     {computedFolders.map(f => (
                       <option key={f} value={f}>{f}</option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
 
                 <div className="space-y-1">
                   <label className="text-[10px] font-bold text-zinc-500 block">Subpasta</label>
-                  <select
+                  <Select
                     value={copySubfolder}
                     onChange={(e) => setCopySubfolder(e.target.value)}
                     className={`w-full border rounded-lg px-2 py-1.5 text-xs focus:border-indigo-500 focus:outline-none ${
@@ -660,7 +661,7 @@ export default function Editor({
                     {(subfolders[copyFolder] || []).map(sub => (
                       <option key={sub} value={sub}>{sub}</option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               </div>
 
@@ -774,7 +775,7 @@ export default function Editor({
 
               <div className="space-y-1.5">
                 <label className="font-semibold text-zinc-500 block">Tipo de Assembleia</label>
-                <select 
+                <Select 
                   value={tipoAssembleia}
                   onChange={(e) => setTipoAssembleia(e.target.value)}
                   className={`w-full rounded-xl border py-2 px-3 focus:border-indigo-500 focus:outline-none transition-colors ${
@@ -783,7 +784,7 @@ export default function Editor({
                 >
                   <option value="Geral Ordinária">Geral Ordinária</option>
                   <option value="Geral Extraordinária">Geral Extraordinária</option>
-                </select>
+                </Select>
               </div>
             </div>
 
@@ -894,7 +895,7 @@ export default function Editor({
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                  <select
+                  <Select
                     value={newSignerRole}
                     onChange={(e) => setNewSignerRole(e.target.value)}
                     className={`border rounded-lg px-2 py-1.5 text-xs focus:border-indigo-500 focus:outline-none ${
@@ -908,7 +909,7 @@ export default function Editor({
                     <option value="Tesoureiro(a)">Tesoureiro(a)</option>
                     <option value="Síndico(a)">Síndico(a)</option>
                     <option value="Conselheiro(a)">Conselheiro(a)</option>
-                  </select>
+                  </Select>
                   <button
                     type="button"
                     onClick={handleAddSignature}
@@ -937,7 +938,7 @@ export default function Editor({
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
                   <label className="text-[10px] font-bold text-zinc-500 block">Pasta Principal</label>
-                  <select
+                  <Select
                     value={copyFolder}
                     onChange={(e) => {
                       setCopyFolder(e.target.value);
@@ -950,12 +951,12 @@ export default function Editor({
                     {computedFolders.map(f => (
                       <option key={f} value={f}>{f}</option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
 
                 <div className="space-y-1">
                   <label className="text-[10px] font-bold text-zinc-500 block">Subpasta</label>
-                  <select
+                  <Select
                     value={copySubfolder}
                     onChange={(e) => setCopySubfolder(e.target.value)}
                     className={`w-full border rounded-lg px-2 py-1.5 text-xs focus:border-indigo-500 focus:outline-none ${
@@ -966,7 +967,7 @@ export default function Editor({
                     {(subfolders[copyFolder] || []).map(sub => (
                       <option key={sub} value={sub}>{sub}</option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               </div>
 

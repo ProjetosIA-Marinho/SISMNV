@@ -1,4 +1,5 @@
 import React, { useState, useRef, useMemo } from 'react';
+import Select from './Select';
 import MoneyInput from './MoneyInput';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -747,7 +748,7 @@ export const BulkTransferImportModal: React.FC<BulkTransferImportModalProps> = (
                     <label className="text-[10px] font-bold text-zinc-500 uppercase block mb-1">
                       Conta de Origem Padrão:
                     </label>
-                    <select
+                    <Select
                       value={defaultSourceId}
                       onChange={(e) => setDefaultSourceId(e.target.value)}
                       className={`w-full text-xs font-semibold px-3 py-2 rounded-lg border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -757,13 +758,13 @@ export const BulkTransferImportModal: React.FC<BulkTransferImportModalProps> = (
                       {accounts.map(a => (
                         <option key={a.id} value={a.id}>{a.name} ({a.bankName})</option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                   <div>
                     <label className="text-[10px] font-bold text-zinc-500 uppercase block mb-1">
                       Conta de Destino Padrão:
                     </label>
-                    <select
+                    <Select
                       value={defaultDestId}
                       onChange={(e) => setDefaultDestId(e.target.value)}
                       className={`w-full text-xs font-semibold px-3 py-2 rounded-lg border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -773,7 +774,7 @@ export const BulkTransferImportModal: React.FC<BulkTransferImportModalProps> = (
                       {accounts.map(a => (
                         <option key={a.id} value={a.id}>{a.name} ({a.bankName})</option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 </div>
               </div>
@@ -829,7 +830,7 @@ export const BulkTransferImportModal: React.FC<BulkTransferImportModalProps> = (
 
                   {/* Set Source */}
                   <div className="flex items-center gap-1">
-                    <select
+                    <Select
                       value={bulkSourceId}
                       onChange={(e) => setBulkSourceId(e.target.value)}
                       className={`text-[11px] font-semibold px-2 py-1 rounded border focus:outline-none ${
@@ -840,7 +841,7 @@ export const BulkTransferImportModal: React.FC<BulkTransferImportModalProps> = (
                       {accounts.map(a => (
                         <option key={a.id} value={a.id}>{a.name}</option>
                       ))}
-                    </select>
+                    </Select>
                     <button
                       type="button"
                       onClick={applyBulkSource}
@@ -853,7 +854,7 @@ export const BulkTransferImportModal: React.FC<BulkTransferImportModalProps> = (
 
                   {/* Set Destination */}
                   <div className="flex items-center gap-1">
-                    <select
+                    <Select
                       value={bulkDestId}
                       onChange={(e) => setBulkDestId(e.target.value)}
                       className={`text-[11px] font-semibold px-2 py-1 rounded border focus:outline-none ${
@@ -864,7 +865,7 @@ export const BulkTransferImportModal: React.FC<BulkTransferImportModalProps> = (
                       {accounts.map(a => (
                         <option key={a.id} value={a.id}>{a.name}</option>
                       ))}
-                    </select>
+                    </Select>
                     <button
                       type="button"
                       onClick={applyBulkDest}
@@ -1002,7 +1003,7 @@ export const BulkTransferImportModal: React.FC<BulkTransferImportModalProps> = (
 
                           {/* Origem */}
                           <td className="p-3">
-                            <select
+                            <Select
                               value={row.sourceAccountId}
                               onChange={(e) => updateRow(row.id, 'sourceAccountId', e.target.value)}
                               className={`text-[11px] font-semibold px-2.5 py-1 rounded border focus:outline-none w-full ${
@@ -1013,12 +1014,12 @@ export const BulkTransferImportModal: React.FC<BulkTransferImportModalProps> = (
                               {accounts.map(a => (
                                 <option key={a.id} value={a.id}>{a.name} ({a.bankName})</option>
                               ))}
-                            </select>
+                            </Select>
                           </td>
 
                           {/* Destino */}
                           <td className="p-3">
-                            <select
+                            <Select
                               value={row.destinationAccountId}
                               onChange={(e) => updateRow(row.id, 'destinationAccountId', e.target.value)}
                               className={`text-[11px] font-semibold px-2.5 py-1 rounded border focus:outline-none w-full ${
@@ -1029,7 +1030,7 @@ export const BulkTransferImportModal: React.FC<BulkTransferImportModalProps> = (
                               {accounts.map(a => (
                                 <option key={a.id} value={a.id}>{a.name} ({a.bankName})</option>
                               ))}
-                            </select>
+                            </Select>
                           </td>
 
                           {/* Valor */}

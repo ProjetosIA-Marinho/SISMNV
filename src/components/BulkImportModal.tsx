@@ -1,4 +1,5 @@
 import React, { useState, useRef, useMemo } from 'react';
+import Select from './Select';
 import MoneyInput from './MoneyInput';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -992,7 +993,7 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
                     <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">
                       Conta Bancária Padrão
                     </label>
-                    <select
+                    <Select
                       value={defaultAccountId}
                       onChange={e => setDefaultAccountId(e.target.value)}
                       className={`w-full px-3 py-1.5 text-xs font-semibold rounded-lg border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -1004,14 +1005,14 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
                           {acc.name} ({acc.bankName})
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
 
                   <div>
                     <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">
                       Categoria Padrão (Receitas)
                     </label>
-                    <select
+                    <Select
                       value={defaultInflowCatId}
                       onChange={e => setDefaultInflowCatId(e.target.value)}
                       className={`w-full px-3 py-1.5 text-xs font-semibold rounded-lg border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -1023,14 +1024,14 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
                         .map(c => (
                           <option key={c.id} value={c.id}>{c.name}</option>
                         ))}
-                    </select>
+                    </Select>
                   </div>
 
                   <div>
                     <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">
                       Categoria Padrão (Despesas)
                     </label>
-                    <select
+                    <Select
                       value={defaultOutflowCatId}
                       onChange={e => setDefaultOutflowCatId(e.target.value)}
                       className={`w-full px-3 py-1.5 text-xs font-semibold rounded-lg border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -1042,14 +1043,14 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
                         .map(c => (
                           <option key={c.id} value={c.id}>{c.name}</option>
                         ))}
-                    </select>
+                    </Select>
                   </div>
 
                   <div>
                     <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">
                       Status Padrão
                     </label>
-                    <select
+                    <Select
                       value={defaultStatus}
                       onChange={e => setDefaultStatus(e.target.value as any)}
                       className={`w-full px-3 py-1.5 text-xs font-semibold rounded-lg border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -1058,7 +1059,7 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
                     >
                       <option value="concluido">Concluído (Já Recebido / Já Pago)</option>
                       <option value="pendente">Pendente (A Receber / A Pagar)</option>
-                    </select>
+                    </Select>
                   </div>
                 </div>
               </div>
@@ -1292,7 +1293,7 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
                 {/* Bulk Modifiers */}
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="flex items-center gap-1.5">
-                    <select
+                    <Select
                       value={bulkAccountId}
                       onChange={e => setBulkAccountId(e.target.value)}
                       className={`text-xs px-2.5 py-1 rounded-lg border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -1303,7 +1304,7 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
                       {accounts.map(a => (
                         <option key={a.id} value={a.id}>{a.name}</option>
                       ))}
-                    </select>
+                    </Select>
                     <button
                       type="button"
                       onClick={applyBulkAccount}
@@ -1315,7 +1316,7 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
                   </div>
 
                   <div className="flex items-center gap-1.5">
-                    <select
+                    <Select
                       value={bulkCategoryId}
                       onChange={e => setBulkCategoryId(e.target.value)}
                       className={`text-xs px-2.5 py-1 rounded-lg border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -1326,7 +1327,7 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
                       {categories.map(c => (
                         <option key={c.id} value={c.id}>{c.name}</option>
                       ))}
-                    </select>
+                    </Select>
                     <button
                       type="button"
                       onClick={applyBulkCategory}
@@ -1487,7 +1488,7 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
 
                           {/* Categoria */}
                           <td className="py-2 px-2">
-                            <select
+                            <Select
                               value={row.categoryId}
                               onChange={e => updateRow(row.id, { categoryId: e.target.value, subcategory: '' })}
                               className={`w-full px-2 py-1 text-xs rounded border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -1499,12 +1500,12 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
                                 .map(c => (
                                   <option key={c.id} value={c.id}>{c.name}</option>
                                 ))}
-                            </select>
+                            </Select>
                           </td>
 
                           {/* Conta */}
                           <td className="py-2 px-2">
-                            <select
+                            <Select
                               value={row.accountId}
                               onChange={e => updateRow(row.id, { accountId: e.target.value })}
                               className={`w-full px-2 py-1 text-xs rounded border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -1514,12 +1515,12 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
                               {accounts.map(a => (
                                 <option key={a.id} value={a.id}>{a.name} ({a.bankName})</option>
                               ))}
-                            </select>
+                            </Select>
                           </td>
 
                           {/* Pagamento */}
                           <td className="py-2 px-2">
-                            <select
+                            <Select
                               value={row.formaPagamento}
                               onChange={e => updateRow(row.id, { formaPagamento: e.target.value as any })}
                               className={`w-full px-2 py-1 text-xs rounded border focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
@@ -1533,12 +1534,12 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
                               <option value="transferência">Transferência</option>
                               <option value="débito automático">Débito Aut.</option>
                               <option value="cheque">Cheque</option>
-                            </select>
+                            </Select>
                           </td>
 
                           {/* Parcelamento */}
                           <td className="py-2 px-2">
-                            <select
+                            <Select
                               value={row.parcelamento}
                               onChange={e => {
                                 const val = e.target.value as 'sim' | 'nao' | 'recorrente';
@@ -1559,7 +1560,7 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
                               <option value="nao">Não (Único)</option>
                               <option value="sim">Sim (Parcelado)</option>
                               <option value="recorrente">Recorrente (Fixo)</option>
-                            </select>
+                            </Select>
                           </td>
 
                           {/* Nº Parcelas */}
@@ -1581,7 +1582,7 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
 
                           {/* Frequência */}
                           <td className="py-2 px-2">
-                            <select
+                            <Select
                               disabled={row.parcelamento === 'nao'}
                               value={row.frequenciaParcelas || 'mensal'}
                               onChange={e => updateRow(row.id, { frequenciaParcelas: e.target.value as any })}
@@ -1596,7 +1597,7 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
                               <option value="quinzenal">Quinzenal</option>
                               <option value="semanal">Semanal</option>
                               <option value="diario">Diário</option>
-                            </select>
+                            </Select>
                           </td>
 
                           {/* Vencimento */}
