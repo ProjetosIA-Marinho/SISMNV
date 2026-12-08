@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import ReportVerse, { REPORT_VERSE_TEXT, REPORT_VERSE_REF } from './ReportVerse';
 import Select from './Select';
 import { motion, AnimatePresence } from 'motion/react';
 import { scanReceipt, fileToReceiptDataUrl, type ReceiptScanResult } from '../lib/receiptScan';
@@ -4421,7 +4422,21 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
       // Divider line
       doc.setDrawColor(212, 212, 216);
       doc.setLineWidth(0.3);
-      doc.line(textStartX, 22.5, 280, 22.5);
+      doc.line(textStartX, 22.5, 200, 22.5);
+
+      // Versículo no canto superior direito
+      doc.setFont('helvetica', 'italic');
+      doc.setFontSize(6.5);
+      doc.setTextColor(63, 63, 70);
+      const verseLines = doc.splitTextToSize(`“${REPORT_VERSE_TEXT}”`, 76);
+      doc.text(verseLines, 207, 9.5, { align: 'left' });
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(6.5);
+      doc.setTextColor(49, 46, 129);
+      doc.text(REPORT_VERSE_REF.toUpperCase(), 283, 9.5 + verseLines.length * 2.8 + 0.8, { align: 'right' });
+      doc.setDrawColor(49, 46, 129);
+      doc.setLineWidth(0.4);
+      doc.line(205, 7, 205, 9.5 + verseLines.length * 2.8 + 1.2);
 
       // Dynamic Section Title in deep indigo
       doc.setFontSize(10.5);
@@ -15447,6 +15462,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                       </h2>
                     </div>
                   </div>
+                  <ReportVerse />
                 </div>
 
                 {/* 2. Visão Geral (4 KPI Cards) */}
@@ -16027,6 +16043,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                         </h2>
                       </div>
                     </div>
+                    <ReportVerse />
                   </div>
 
                   {/* 2. Resumo Analítico em Cards */}
@@ -16547,6 +16564,7 @@ export default function Finance({ isHighContrast, searchQuery }: FinanceProps) {
                         </p>
                       </div>
                     </div>
+                    <ReportVerse />
                   </div>
 
                   {/* Summary Metric Cards */}
