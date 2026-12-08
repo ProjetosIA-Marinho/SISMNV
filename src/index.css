@@ -40,6 +40,11 @@
     position: static !important;
     width: 100% !important;
   }
+  /* vence o "body * { visibility: hidden }" do estilo de impressão do Financeiro */
+  body.printing-sheet #print-root,
+  body.printing-sheet #print-root *:not(.no-print) {
+    visibility: visible !important;
+  }
 
   /* Reserva, caso a cópia não tenha sido feita */
   body:not(.printing-sheet) * {
