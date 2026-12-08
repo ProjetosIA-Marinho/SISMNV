@@ -9,35 +9,58 @@
   scrollbar-width: none;
 }
 
+/* Cópia da folha usada só na impressão (ver src/lib/printSupport.ts) */
+#print-root {
+  display: none;
+}
+
 @media print {
   @page {
-    size: landscape;
-    margin: 8mm;
+    size: A4 landscape;
+    margin: 10mm;
   }
 
-  /* Hide everything except the printable area */
   html, body {
     background: white !important;
     color: black !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
-  
-  body * {
+
+  /* Modo principal: imprime só a cópia da folha, que flui por várias páginas */
+  body.printing-sheet > *:not(#print-root) {
+    display: none !important;
+  }
+  body.printing-sheet {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  body.printing-sheet #print-root {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+  }
+
+  /* Reserva, caso a cópia não tenha sido feita */
+  body:not(.printing-sheet) * {
     visibility: hidden !important;
   }
-  
-  .printable-area, .printable-area * {
+  body:not(.printing-sheet) .printable-area,
+  body:not(.printing-sheet) .printable-area * {
     visibility: visible !important;
   }
-  
-  .printable-area {
+  body:not(.printing-sheet) .printable-area {
     position: absolute !important;
     left: 0 !important;
     top: 0 !important;
+  }
+
+  .printable-area {
     width: 100% !important;
     max-width: 100% !important;
+    min-height: 0 !important;
     border: none !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -46,6 +69,28 @@
     color: black !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  /* Tabelas longas: cabeçalho repetido em cada página e linhas sem quebrar ao meio */
+  .printable-area thead {
+    display: table-header-group;
+  }
+  .printable-area tr,
+  .printable-area img,
+  .printable-area svg {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .printable-area h1,
+  .printable-area h2,
+  .printable-area h3,
+  .printable-area h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .no-print {
+    display: none !important;
   }
 
   /* Optimize layout spacing for print */
